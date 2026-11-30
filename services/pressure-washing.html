@@ -25,6 +25,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/styles.css">
+<link rel="stylesheet" href="/css/layout.css">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -163,11 +164,11 @@
 
 
 <header class="sticky top-0 z-50 bg-white border-b border-slate-200 shadow-sm">
-  <div class="max-w-7xl mx-auto px-4 h-20 flex items-stretch justify-between">
-    <a href="/" class="flex items-center gap-3 self-center" aria-label="Under Pressure home">
-      <img src="/images/logo.png" alt="Under Pressure pressure washing and home services logo" class="h-14 w-auto">
+  <div class="site-bar max-w-7xl mx-auto px-4">
+    <a href="/" class="site-logo" aria-label="Under Pressure home">
+      <img src="/images/logo.png" alt="Under Pressure pressure washing and home services logo" class="site-logo-img">
     </a>
-    <nav class="hidden md:flex items-stretch h-full gap-8 text-sm font-bold text-slate-700 uppercase tracking-wide">
+    <nav class="site-nav font-bold text-slate-700 uppercase">
       <a href="/" data-nav-path="/" class="nav-link inline-flex items-center">Home</a>
       <a href="/about" data-nav-path="/about" class="nav-link inline-flex items-center">About</a>
       <div class="nav-item">
@@ -208,13 +209,13 @@
       <a href="/gallery" data-nav-path="/gallery" class="nav-link inline-flex items-center">Gallery</a>
       <a href="/#reviews-section" class="nav-link inline-flex items-center">Reviews</a>
       <a href="/faq" data-nav-path="/faq" class="nav-link inline-flex items-center">FAQ</a>
-      <a href="/quote" class="self-center bg-brand-coral text-white px-6 py-3 rounded font-black hover:bg-brand-navy transition shadow-md hover:shadow-lg transform hover:-translate-y-0.5">Get a Free Quote</a>
+      <a href="/quote" class="nav-cta bg-brand-coral text-white rounded font-black hover:bg-brand-navy transition">Get a Free Quote</a>
     </nav>
-    <button id="mobile-menu-btn" class="md:hidden text-brand-navy" aria-expanded="false" aria-controls="mobile-menu" aria-label="Toggle menu">
+    <button id="mobile-menu-btn" class="header-menu-btn text-brand-navy" aria-expanded="false" aria-controls="mobile-menu" aria-label="Toggle menu">
       <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
     </button>
   </div>
-  <div id="mobile-menu" class="hidden md:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-1 text-sm font-bold text-slate-700 uppercase tracking-wide max-h-[75vh] overflow-y-auto">
+  <div id="mobile-menu" class="hidden header-mobile-menu border-t border-slate-200 bg-white px-4 py-4 space-y-1 text-sm font-bold text-slate-700 uppercase tracking-wide max-h-[75vh] overflow-y-auto">
     <a href="/" class="block py-2">Home</a>
     <a href="/about" class="block py-2">About</a>
     <button data-accordion-toggle="mobile-services" class="w-full text-left py-2 flex justify-between items-center">Services <span>&#9662;</span></button>
@@ -253,7 +254,7 @@
 <li class="flex items-center gap-3"><span class="text-green-600">&#10003;</span><span>Fences and other exterior surfaces</span></li></ul>
     </div>
     <div class="rounded-xl overflow-hidden shadow-lg">
-      <picture><source srcset="/images/pressure-washing.webp" type="image/webp"><img src="/images/pressure-washing.jpg" alt="Under Pressure technician soft washing a stucco home exterior in Metro Atlanta" class="w-full h-auto object-cover"></picture>
+      <picture><source srcset="/images/pressure-washing.webp" type="image/webp"><img class="media-cover" style="object-position:center 42%" src="/images/pressure-washing.jpg" alt="Under Pressure truck and soft-wash rig set up on a residential driveway"></picture>
     </div>
   </section>
   <section class="bg-slate-50 border-t border-slate-200 py-16">
