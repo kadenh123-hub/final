@@ -1,0 +1,564 @@
+# Static site. Pretty URLs are explicit here so they do not depend on the
+# Netlify UI "Pretty URLs" toggle (leave that toggle on; these rules match it).
+# A 301 with force = true is required wherever the .html file exists, or
+# Netlify will serve the file instead of redirecting.
+#
+# Indexing: netlify/edge-functions/noindex-preview.js sets
+# X-Robots-Tag: noindex, nofollow on any *.netlify.app host (the main
+# site URL, branch deploys, and deploy previews). therealpressure.com
+# does not get that header. robots.txt allows crawling so production
+# is indexable after DNS moves. Nothing in the HTML has to be flipped
+# at launch.
+#
+# The Netlify Drawer (the preview HUD) and any HTML comment Netlify
+# injects are added at serve time, not in this repo. Turn the drawer off
+# under Project configuration > Developer settings > Continuous deployment
+# > Collaboration tools > Configure.
+
+[build]
+  publish = "."
+
+[[edge_functions]]
+  function = "noindex-preview"
+  path = "/*"
+
+# --- home ---
+[[redirects]]
+  from = "/index.html"
+  to = "/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/home"
+  to = "/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/home.html"
+  to = "/"
+  status = 301
+  force = true
+
+# --- old GoDaddy paths ---
+[[redirects]]
+  from = "/contact"
+  to = "/quote"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/contact/"
+  to = "/quote"
+  status = 301
+
+[[redirects]]
+  from = "/contact.html"
+  to = "/quote"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/faqs"
+  to = "/faq"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/faqs/"
+  to = "/faq"
+  status = 301
+
+[[redirects]]
+  from = "/faqs.html"
+  to = "/faq"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/commercial"
+  to = "/services/commercial-building-cleaning"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/commercial/"
+  to = "/services/commercial-building-cleaning"
+  status = 301
+
+[[redirects]]
+  from = "/commercial.html"
+  to = "/services/commercial-building-cleaning"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/residential"
+  to = "/services/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/residential/"
+  to = "/services/"
+  status = 301
+
+[[redirects]]
+  from = "/residential.html"
+  to = "/services/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/our-blog"
+  to = "/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/our-blog/"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/our-blog.html"
+  to = "/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/our-blog/*"
+  to = "/"
+  status = 301
+  force = true
+
+# --- section indexes ---
+[[redirects]]
+  from = "/services/index.html"
+  to = "/services/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services"
+  to = "/services/"
+  status = 301
+
+[[redirects]]
+  from = "/locations/index.html"
+  to = "/locations/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations"
+  to = "/locations/"
+  status = 301
+
+# --- leaf pages: .html and trailing slash -> pretty URL, pretty URL serves the file ---
+[[redirects]]
+  from = "/about.html"
+  to = "/about"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/about/"
+  to = "/about"
+  status = 301
+
+[[redirects]]
+  from = "/about"
+  to = "/about.html"
+  status = 200
+
+[[redirects]]
+  from = "/gallery.html"
+  to = "/gallery"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/gallery/"
+  to = "/gallery"
+  status = 301
+
+[[redirects]]
+  from = "/gallery"
+  to = "/gallery.html"
+  status = 200
+
+[[redirects]]
+  from = "/faq.html"
+  to = "/faq"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/faq/"
+  to = "/faq"
+  status = 301
+
+[[redirects]]
+  from = "/faq"
+  to = "/faq.html"
+  status = 200
+
+[[redirects]]
+  from = "/quote.html"
+  to = "/quote"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/quote/"
+  to = "/quote"
+  status = 301
+
+[[redirects]]
+  from = "/quote"
+  to = "/quote.html"
+  status = 200
+
+[[redirects]]
+  from = "/privacy.html"
+  to = "/privacy"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/privacy/"
+  to = "/privacy"
+  status = 301
+
+[[redirects]]
+  from = "/privacy"
+  to = "/privacy.html"
+  status = 200
+
+[[redirects]]
+  from = "/terms.html"
+  to = "/terms"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/terms/"
+  to = "/terms"
+  status = 301
+
+[[redirects]]
+  from = "/terms"
+  to = "/terms.html"
+  status = 200
+
+[[redirects]]
+  from = "/services/house-washing.html"
+  to = "/services/house-washing"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/house-washing/"
+  to = "/services/house-washing"
+  status = 301
+
+[[redirects]]
+  from = "/services/house-washing"
+  to = "/services/house-washing.html"
+  status = 200
+
+[[redirects]]
+  from = "/services/roof-washing.html"
+  to = "/services/roof-washing"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/roof-washing/"
+  to = "/services/roof-washing"
+  status = 301
+
+[[redirects]]
+  from = "/services/roof-washing"
+  to = "/services/roof-washing.html"
+  status = 200
+
+[[redirects]]
+  from = "/services/concrete-cleaning.html"
+  to = "/services/concrete-cleaning"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/concrete-cleaning/"
+  to = "/services/concrete-cleaning"
+  status = 301
+
+[[redirects]]
+  from = "/services/concrete-cleaning"
+  to = "/services/concrete-cleaning.html"
+  status = 200
+
+[[redirects]]
+  from = "/services/deck-staining.html"
+  to = "/services/deck-staining"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/deck-staining/"
+  to = "/services/deck-staining"
+  status = 301
+
+[[redirects]]
+  from = "/services/deck-staining"
+  to = "/services/deck-staining.html"
+  status = 200
+
+[[redirects]]
+  from = "/services/commercial-building-cleaning.html"
+  to = "/services/commercial-building-cleaning"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/commercial-building-cleaning/"
+  to = "/services/commercial-building-cleaning"
+  status = 301
+
+[[redirects]]
+  from = "/services/commercial-building-cleaning"
+  to = "/services/commercial-building-cleaning.html"
+  status = 200
+
+[[redirects]]
+  from = "/services/pressure-washing.html"
+  to = "/services/pressure-washing"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/pressure-washing/"
+  to = "/services/pressure-washing"
+  status = 301
+
+[[redirects]]
+  from = "/services/pressure-washing"
+  to = "/services/pressure-washing.html"
+  status = 200
+
+[[redirects]]
+  from = "/locations/atlanta.html"
+  to = "/locations/atlanta"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/atlanta/"
+  to = "/locations/atlanta"
+  status = 301
+
+[[redirects]]
+  from = "/locations/atlanta"
+  to = "/locations/atlanta.html"
+  status = 200
+
+[[redirects]]
+  from = "/locations/sandy-springs.html"
+  to = "/locations/sandy-springs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/sandy-springs/"
+  to = "/locations/sandy-springs"
+  status = 301
+
+[[redirects]]
+  from = "/locations/sandy-springs"
+  to = "/locations/sandy-springs.html"
+  status = 200
+
+[[redirects]]
+  from = "/locations/alpharetta.html"
+  to = "/locations/alpharetta"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/alpharetta/"
+  to = "/locations/alpharetta"
+  status = 301
+
+[[redirects]]
+  from = "/locations/alpharetta"
+  to = "/locations/alpharetta.html"
+  status = 200
+
+[[redirects]]
+  from = "/locations/marietta.html"
+  to = "/locations/marietta"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/marietta/"
+  to = "/locations/marietta"
+  status = 301
+
+[[redirects]]
+  from = "/locations/marietta"
+  to = "/locations/marietta.html"
+  status = 200
+
+[[redirects]]
+  from = "/locations/roswell.html"
+  to = "/locations/roswell"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/roswell/"
+  to = "/locations/roswell"
+  status = 301
+
+[[redirects]]
+  from = "/locations/roswell"
+  to = "/locations/roswell.html"
+  status = 200
+
+[[redirects]]
+  from = "/locations/johns-creek.html"
+  to = "/locations/johns-creek"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/johns-creek/"
+  to = "/locations/johns-creek"
+  status = 301
+
+[[redirects]]
+  from = "/locations/johns-creek"
+  to = "/locations/johns-creek.html"
+  status = 200
+
+[[redirects]]
+  from = "/locations/milton.html"
+  to = "/locations/milton"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/milton/"
+  to = "/locations/milton"
+  status = 301
+
+[[redirects]]
+  from = "/locations/milton"
+  to = "/locations/milton.html"
+  status = 200
+
+[[redirects]]
+  from = "/locations/woodstock.html"
+  to = "/locations/woodstock"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/woodstock/"
+  to = "/locations/woodstock"
+  status = 301
+
+[[redirects]]
+  from = "/locations/woodstock"
+  to = "/locations/woodstock.html"
+  status = 200
+
+[[redirects]]
+  from = "/locations/canton.html"
+  to = "/locations/canton"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/canton/"
+  to = "/locations/canton"
+  status = 301
+
+[[redirects]]
+  from = "/locations/canton"
+  to = "/locations/canton.html"
+  status = 200
+
+[[redirects]]
+  from = "/locations/smyrna.html"
+  to = "/locations/smyrna"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/smyrna/"
+  to = "/locations/smyrna"
+  status = 301
+
+[[redirects]]
+  from = "/locations/smyrna"
+  to = "/locations/smyrna.html"
+  status = 200
+
+[[redirects]]
+  from = "/locations/brookhaven.html"
+  to = "/locations/brookhaven"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/brookhaven/"
+  to = "/locations/brookhaven"
+  status = 301
+
+[[redirects]]
+  from = "/locations/brookhaven"
+  to = "/locations/brookhaven.html"
+  status = 200
+
+[[redirects]]
+  from = "/locations/vinings.html"
+  to = "/locations/vinings"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/vinings/"
+  to = "/locations/vinings"
+  status = 301
+
+[[redirects]]
+  from = "/locations/vinings"
+  to = "/locations/vinings.html"
+  status = 200
+
+[[redirects]]
+  from = "/locations/dunwoody.html"
+  to = "/locations/dunwoody"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/dunwoody/"
+  to = "/locations/dunwoody"
+  status = 301
+
+[[redirects]]
+  from = "/locations/dunwoody"
+  to = "/locations/dunwoody.html"
+  status = 200
+
+# Missing paths. Existing files and earlier rules win; this is not forced.
+[[redirects]]
+  from = "/*"
+  to = "/404.html"
+  status = 404
