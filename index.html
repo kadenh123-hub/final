@@ -25,6 +25,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/styles.css">
+<link rel="stylesheet" href="/css/layout.css">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -109,11 +110,11 @@
 
 
 <header class="sticky top-0 z-50 bg-white border-b border-slate-200 shadow-sm">
-  <div class="max-w-7xl mx-auto px-4 h-20 flex items-stretch justify-between">
-    <a href="/" class="flex items-center gap-3 self-center" aria-label="Under Pressure home">
-      <img src="/images/logo.png" alt="Under Pressure pressure washing and home services logo" class="h-14 w-auto">
+  <div class="site-bar max-w-7xl mx-auto px-4">
+    <a href="/" class="site-logo" aria-label="Under Pressure home">
+      <img src="/images/logo.png" alt="Under Pressure pressure washing and home services logo" class="site-logo-img">
     </a>
-    <nav class="hidden md:flex items-stretch h-full gap-8 text-sm font-bold text-slate-700 uppercase tracking-wide">
+    <nav class="site-nav font-bold text-slate-700 uppercase">
       <a href="/" data-nav-path="/" class="nav-link inline-flex items-center">Home</a>
       <a href="/about" data-nav-path="/about" class="nav-link inline-flex items-center">About</a>
       <div class="nav-item">
@@ -154,13 +155,13 @@
       <a href="/gallery" data-nav-path="/gallery" class="nav-link inline-flex items-center">Gallery</a>
       <a href="/#reviews-section" class="nav-link inline-flex items-center">Reviews</a>
       <a href="/faq" data-nav-path="/faq" class="nav-link inline-flex items-center">FAQ</a>
-      <a href="/quote" class="self-center bg-brand-coral text-white px-6 py-3 rounded font-black hover:bg-brand-navy transition shadow-md hover:shadow-lg transform hover:-translate-y-0.5">Get a Free Quote</a>
+      <a href="/quote" class="nav-cta bg-brand-coral text-white rounded font-black hover:bg-brand-navy transition">Get a Free Quote</a>
     </nav>
-    <button id="mobile-menu-btn" class="md:hidden text-brand-navy" aria-expanded="false" aria-controls="mobile-menu" aria-label="Toggle menu">
+    <button id="mobile-menu-btn" class="header-menu-btn text-brand-navy" aria-expanded="false" aria-controls="mobile-menu" aria-label="Toggle menu">
       <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
     </button>
   </div>
-  <div id="mobile-menu" class="hidden md:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-1 text-sm font-bold text-slate-700 uppercase tracking-wide max-h-[75vh] overflow-y-auto">
+  <div id="mobile-menu" class="hidden header-mobile-menu border-t border-slate-200 bg-white px-4 py-4 space-y-1 text-sm font-bold text-slate-700 uppercase tracking-wide max-h-[75vh] overflow-y-auto">
     <a href="/" class="block py-2">Home</a>
     <a href="/about" class="block py-2">About</a>
     <button data-accordion-toggle="mobile-services" class="w-full text-left py-2 flex justify-between items-center">Services <span>&#9662;</span></button>
@@ -182,12 +183,14 @@
 
 
 <main class="flex-1">
-  <section class="relative bg-brand-light py-20 lg:py-28 overflow-hidden border-b border-slate-200">
-    <div class="max-w-7xl mx-auto px-4 relative z-10 grid md:grid-cols-2 gap-12 items-center">
+  <section class="hero-photo py-16 sm:py-20 lg:py-28 overflow-hidden">
+    <div class="hero-photo-bg" aria-hidden="true"></div>
+    <div class="hero-photo-shade" aria-hidden="true"></div>
+    <div class="hero-inner max-w-7xl mx-auto px-4 grid md:grid-cols-2 gap-12 items-center">
       <div>
-        <div class="eyebrow mb-6"><span class="w-2 h-2 rounded-full bg-brand-blue"></span> Residential &amp; Commercial Exterior Cleaning</div>
-        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-display font-black text-brand-navy tracking-tight leading-[1.1] mb-6">Pressure Washing In <br><span class="text-brand-coral">Atlanta, GA</span> That Doesn't Cut Corners</h1>
-        <p class="text-slate-600 text-lg mb-8 max-w-lg leading-relaxed">We wash away algae, pollen, and red clay without damaging your siding, roof, or landscaping. Real quotes, straightforward pricing, and a crew that shows up when we say we will.</p>
+        <div class="eyebrow mb-6"><span class="w-2 h-2 rounded-full bg-white"></span> Residential &amp; Commercial Exterior Cleaning</div>
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-display font-black tracking-tight leading-[1.1] mb-6">Pressure Washing In <br><span class="hero-accent">Atlanta, GA</span> That Doesn't Cut Corners</h1>
+        <p class="hero-lead text-lg mb-8 max-w-lg leading-relaxed">We wash away algae, pollen, and red clay without damaging your siding, roof, or landscaping. Real quotes, straightforward pricing, and a crew that shows up when we say we will.</p>
         <div class="flex flex-col sm:flex-row gap-4 items-stretch sm:items-center">
           <a href="/quote" class="btn-primary">Get Your Free Instant Quote</a>
           <a href="tel:+14042163444" class="btn-secondary">&#128222; (404) 216-3444</a>
@@ -253,12 +256,11 @@
         <a href="/gallery" class="text-brand-coral font-bold uppercase tracking-wide text-sm">View the gallery &rarr;</a>
       </div>
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <a href="/gallery" class="rounded-lg overflow-hidden shadow-md border border-slate-100 block"><img src="/images/gallery/driveway-after.jpg" alt="Clean driveway after pressure washing in Atlanta, GA" loading="lazy" class="w-full h-40 md:h-48 object-cover hover:scale-105 transition duration-300"></a>
-        <a href="/gallery" class="rounded-lg overflow-hidden shadow-md border border-slate-100 block"><img src="/images/gallery/house-exterior.jpg" alt="House soft washing on a Sandy Springs home exterior" loading="lazy" class="w-full h-40 md:h-48 object-cover hover:scale-105 transition duration-300"></a>
-        <a href="/gallery" class="rounded-lg overflow-hidden shadow-md border border-slate-100 block"><img src="/images/gallery/deck.jpg" alt="Deck staining and wood deck restoration in Atlanta" loading="lazy" class="w-full h-40 md:h-48 object-cover hover:scale-105 transition duration-300"></a>
-        <a href="/gallery" class="rounded-lg overflow-hidden shadow-md border border-slate-100 block"><img src="/images/gallery/crew-driveway.jpg" alt="Under Pressure washing a Metro Atlanta driveway" loading="lazy" class="w-full h-40 md:h-48 object-cover hover:scale-105 transition duration-300"></a>
+        <a href="/services/concrete-cleaning" class="job-card"><picture><source srcset="/images/jobs/driveway.webp" type="image/webp"><img class="media-cover" style="object-position:center 70%" src="/images/jobs/driveway.jpg" alt="Clean concrete driveway after washing, looking toward a stone house" loading="lazy"></picture><span class="job-card-label">Concrete cleaning</span></a>
+        <a href="/services/house-washing" class="job-card"><picture><source srcset="/images/jobs/house-washing.webp" type="image/webp"><img class="media-cover" style="object-position:center 42%" src="/images/jobs/house-washing.jpg" alt="Gray house with a red door after a soft wash, with the Under Pressure rig out front" loading="lazy"></picture><span class="job-card-label">House washing</span></a>
+        <a href="/services/deck-staining" class="job-card"><picture><source srcset="/images/jobs/deck.webp" type="image/webp"><img class="media-cover" style="object-position:center 62%" src="/images/jobs/deck.jpg" alt="Freshly stained reddish-brown deck boards and railings" loading="lazy"></picture><span class="job-card-label">Deck staining</span></a>
+        <a href="/services/commercial-building-cleaning" class="job-card"><picture><source srcset="/images/jobs/commercial.webp" type="image/webp"><img class="media-cover" style="object-position:center 45%" src="/images/jobs/commercial.jpg" alt="Technician washing the stucco wall of a commercial building" loading="lazy"></picture><span class="job-card-label">Commercial cleaning</span></a>
       </div>
-    </div>
   </section>
 
   <section id="reviews-section" class="py-20 bg-slate-50 border-t border-b border-slate-200">
@@ -317,76 +319,15 @@
       <h2 class="text-4xl font-display font-black text-brand-navy tracking-tight mt-2 mb-4">Metro Atlanta Service Map</h2>
       <p class="text-slate-600">Click any pin to see service details for that area.</p>
     </div>
-    <div class="bg-brand-light border border-slate-200 rounded-xl p-4 md:p-8 shadow-inner">
-    <svg viewBox="0 0 760 520" class="w-full h-auto" role="group" aria-label="Map of Under Pressure's 13 Metro Atlanta service areas">
-      <rect x="0" y="0" width="760" height="520" rx="16" fill="#EAF3FB"/>
-      
-        <a class="map-pin" href="/locations/atlanta" aria-label="View Atlanta service area">
-          <circle class="map-pin-hit" cx="355.0" cy="460.0" r="22" fill="transparent"/>
-          <circle class="map-pin-dot" cx="355.0" cy="460.0" r="9" fill="#FF6B45" stroke="#fff" stroke-width="2"/>
-          <text x="355.0" y="484.0" text-anchor="middle" font-size="12" font-weight="700" fill="#0B2E59">Atlanta</text>
-        </a>
-        <a class="map-pin" href="/locations/sandy-springs" aria-label="View Sandy Springs service area">
-          <circle class="map-pin-hit" cx="381.7" cy="311.2" r="22" fill="transparent"/>
-          <circle class="map-pin-dot" cx="381.7" cy="311.2" r="9" fill="#FF6B45" stroke="#fff" stroke-width="2"/>
-          <text x="381.7" y="335.2" text-anchor="middle" font-size="12" font-weight="700" fill="#0B2E59">Sandy Springs</text>
-        </a>
-        <a class="map-pin" href="/locations/alpharetta" aria-label="View Alpharetta service area">
-          <circle class="map-pin-hit" cx="526.0" cy="192.3" r="22" fill="transparent"/>
-          <circle class="map-pin-dot" cx="526.0" cy="192.3" r="9" fill="#FF6B45" stroke="#fff" stroke-width="2"/>
-          <text x="526.0" y="216.3" text-anchor="middle" font-size="12" font-weight="700" fill="#0B2E59">Alpharetta</text>
-        </a>
-        <a class="map-pin" href="/locations/marietta" aria-label="View Marietta service area">
-          <circle class="map-pin-hit" cx="60.0" cy="293.0" r="22" fill="transparent"/>
-          <circle class="map-pin-dot" cx="60.0" cy="293.0" r="9" fill="#FF6B45" stroke="#fff" stroke-width="2"/>
-          <text x="60.0" y="317.0" text-anchor="middle" font-size="12" font-weight="700" fill="#0B2E59">Marietta</text>
-        </a>
-        <a class="map-pin" href="/locations/roswell" aria-label="View Roswell service area">
-          <circle class="map-pin-hit" cx="403.0" cy="235.1" r="22" fill="transparent"/>
-          <circle class="map-pin-dot" cx="403.0" cy="235.1" r="9" fill="#FF6B45" stroke="#fff" stroke-width="2"/>
-          <text x="403.0" y="259.1" text-anchor="middle" font-size="12" font-weight="700" fill="#0B2E59">Roswell</text>
-        </a>
-        <a class="map-pin" href="/locations/johns-creek" aria-label="View Johns Creek service area">
-          <circle class="map-pin-hit" cx="700.0" cy="230.4" r="22" fill="transparent"/>
-          <circle class="map-pin-dot" cx="700.0" cy="230.4" r="9" fill="#FF6B45" stroke="#fff" stroke-width="2"/>
-          <text x="700.0" y="254.4" text-anchor="middle" font-size="12" font-weight="700" fill="#0B2E59">Johns Creek</text>
-        </a>
-        <a class="map-pin" href="/locations/milton" aria-label="View Milton service area">
-          <circle class="map-pin-hit" cx="504.3" cy="141.7" r="22" fill="transparent"/>
-          <circle class="map-pin-dot" cx="504.3" cy="141.7" r="9" fill="#FF6B45" stroke="#fff" stroke-width="2"/>
-          <text x="504.3" y="165.7" text-anchor="middle" font-size="12" font-weight="700" fill="#0B2E59">Milton</text>
-        </a>
-        <a class="map-pin" href="/locations/woodstock" aria-label="View Woodstock service area">
-          <circle class="map-pin-hit" cx="115.6" cy="170.9" r="22" fill="transparent"/>
-          <circle class="map-pin-dot" cx="115.6" cy="170.9" r="9" fill="#FF6B45" stroke="#fff" stroke-width="2"/>
-          <text x="115.6" y="194.9" text-anchor="middle" font-size="12" font-weight="700" fill="#0B2E59">Woodstock</text>
-        </a>
-        <a class="map-pin" href="/locations/canton" aria-label="View Canton service area">
-          <circle class="map-pin-hit" cx="169.1" cy="60.0" r="22" fill="transparent"/>
-          <circle class="map-pin-dot" cx="169.1" cy="60.0" r="9" fill="#FF6B45" stroke="#fff" stroke-width="2"/>
-          <text x="169.1" y="84.0" text-anchor="middle" font-size="12" font-weight="700" fill="#0B2E59">Canton</text>
-        </a>
-        <a class="map-pin" href="/locations/smyrna" aria-label="View Smyrna service area">
-          <circle class="map-pin-hit" cx="124.7" cy="349.3" r="22" fill="transparent"/>
-          <circle class="map-pin-dot" cx="124.7" cy="349.3" r="9" fill="#FF6B45" stroke="#fff" stroke-width="2"/>
-          <text x="124.7" y="373.3" text-anchor="middle" font-size="12" font-weight="700" fill="#0B2E59">Smyrna</text>
-        </a>
-        <a class="map-pin" href="/locations/brookhaven" aria-label="View Brookhaven service area">
-          <circle class="map-pin-hit" cx="442.6" cy="369.8" r="22" fill="transparent"/>
-          <circle class="map-pin-dot" cx="442.6" cy="369.8" r="9" fill="#FF6B45" stroke="#fff" stroke-width="2"/>
-          <text x="442.6" y="393.8" text-anchor="middle" font-size="12" font-weight="700" fill="#0B2E59">Brookhaven</text>
-        </a>
-        <a class="map-pin" href="/locations/vinings" aria-label="View Vinings service area">
-          <circle class="map-pin-hit" cx="214.9" cy="369.8" r="22" fill="transparent"/>
-          <circle class="map-pin-dot" cx="214.9" cy="369.8" r="9" fill="#FF6B45" stroke="#fff" stroke-width="2"/>
-          <text x="214.9" y="393.8" text-anchor="middle" font-size="12" font-weight="700" fill="#0B2E59">Vinings</text>
-        </a>
-        <a class="map-pin" href="/locations/dunwoody" aria-label="View Dunwoody service area">
-          <circle class="map-pin-hit" cx="452.2" cy="298.3" r="22" fill="transparent"/>
-          <circle class="map-pin-dot" cx="452.2" cy="298.3" r="9" fill="#FF6B45" stroke="#fff" stroke-width="2"/>
-          <text x="452.2" y="322.3" text-anchor="middle" font-size="12" font-weight="700" fill="#0B2E59">Dunwoody</text>
-        </a>
-    </svg>
+    <div class="area-map-wrap">
+    <div class="area-map">
+      <picture>
+        <source srcset="/images/map-atlanta.webp" type="image/webp">
+        <img src="/images/map-atlanta.jpg" alt="Street map of metro Atlanta showing Under Pressure service areas" width="1515" height="2248">
+      </picture>
+      <a class="geo-pin" style="left:48.46%;top:86.14%" href="/locations/atlanta" aria-label="View Atlanta service area"><span class="geo-dot" aria-hidden="true"></span><span class="geo-label geo-above">Atlanta</span></a><a class="geo-pin" style="left:51.29%;top:57.84%" href="/locations/sandy-springs" aria-label="View Sandy Springs service area"><span class="geo-dot" aria-hidden="true"></span><span class="geo-label geo-left">Sandy Springs</span></a><a class="geo-pin" style="left:66.52%;top:35.18%" href="/locations/alpharetta" aria-label="View Alpharetta service area"><span class="geo-dot" aria-hidden="true"></span><span class="geo-label">Alpharetta</span></a><a class="geo-pin" style="left:17.33%;top:54.37%" href="/locations/marietta" aria-label="View Marietta service area"><span class="geo-dot" aria-hidden="true"></span><span class="geo-label">Marietta</span></a><a class="geo-pin" style="left:53.54%;top:43.34%" href="/locations/roswell" aria-label="View Roswell service area"><span class="geo-dot" aria-hidden="true"></span><span class="geo-label geo-left">Roswell</span></a><a class="geo-pin" style="left:84.88%;top:42.45%" href="/locations/johns-creek" aria-label="View Johns Creek service area"><span class="geo-dot" aria-hidden="true"></span><span class="geo-label geo-left">Johns Creek</span></a><a class="geo-pin" style="left:65.25%;top:26.31%" href="/locations/milton" aria-label="View Milton service area"><span class="geo-dot" aria-hidden="true"></span><span class="geo-label geo-left">Milton</span></a><a class="geo-pin" style="left:23.19%;top:31.10%" href="/locations/woodstock" aria-label="View Woodstock service area"><span class="geo-dot" aria-hidden="true"></span><span class="geo-label">Woodstock</span></a><a class="geo-pin" style="left:28.69%;top:9.91%" href="/locations/canton" aria-label="View Canton service area"><span class="geo-dot" aria-hidden="true"></span><span class="geo-label geo-below">Canton</span></a><a class="geo-pin" style="left:58.73%;top:55.37%" href="/locations/dunwoody" aria-label="View Dunwoody service area"><span class="geo-dot" aria-hidden="true"></span><span class="geo-label">Dunwoody</span></a><a class="geo-pin" style="left:58.35%;top:68.03%" href="/locations/brookhaven" aria-label="View Brookhaven service area"><span class="geo-dot" aria-hidden="true"></span><span class="geo-label">Brookhaven</span></a><a class="geo-pin" style="left:24.15%;top:65.10%" href="/locations/smyrna" aria-label="View Smyrna service area"><span class="geo-dot" aria-hidden="true"></span><span class="geo-label geo-left">Smyrna</span></a><a class="geo-pin" style="left:33.67%;top:67.64%" href="/locations/vinings" aria-label="View Vinings service area"><span class="geo-dot" aria-hidden="true"></span><span class="geo-label geo-below">Vinings</span></a>
+      <p class="map-attrib">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</p>
+    </div>
 </div>
   </section>
 </main>
