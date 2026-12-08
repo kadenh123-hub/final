@@ -152,20 +152,24 @@ async function submitQuote() {
   }
   document.getElementById('q-error-2').classList.add('hidden');
 
+  // Each range is about half as wide as before, centered on the same midpoint.
   const rateTable = [
-    { match: 'House Washing', min: 0.14, max: 0.35 },
-    { match: 'Roof Washing', min: 0.20, max: 0.45 },
-    { match: 'Concrete Cleaning', min: 0.12, max: 0.35 },
-    { match: 'Deck Staining', min: 0.18, max: 0.40 },
-    { match: 'Commercial Building Cleaning', min: 0.25, max: 0.50 },
-    { match: 'Pressure Washing', min: 0.15, max: 0.38 },
+    { match: 'House Washing', min: 0.193, max: 0.298 },
+    { match: 'Roof Washing', min: 0.263, max: 0.388 },
+    { match: 'Concrete Cleaning', min: 0.178, max: 0.293 },
+    { match: 'Deck Staining', min: 0.235, max: 0.345 },
+    { match: 'Commercial Building Cleaning', min: 0.313, max: 0.438 },
+    { match: 'Pressure Washing', min: 0.208, max: 0.323 },
   ];
-  const defaultRate = { min: 0.14, max: 0.35 };
+  const defaultRate = { min: 0.193, max: 0.298 };
 
   const serviceBreakdown = selectedServices.map((s) => {
     const rate = rateTable.find((r) => s === r.match) || defaultRate;
     const minPrice = Math.max(199, Math.round(squareFootage * rate.min));
-    const maxPrice = Math.max(249, Math.round(squareFootage * rate.max));
+    // The old max floor was a flat $249 (the $199 floor plus $50). Tie it to the
+    // min instead so a small job still shows a range and the max cannot fall
+    // to or below the min when the floor is what sets the price.
+    const maxPrice = Math.max(minPrice + 50, Math.round(squareFootage * rate.max));
     return { name: s, minPrice, maxPrice };
   });
 

@@ -15,3 +15,176 @@
 .nav-item.nav-suppress>.nav-dropdown{opacity:0!important;visibility:hidden!important}
 .nav-dropdown-areas{left:50%;width:min(650px,calc(100vw - 2rem));transform:translateX(-50%);padding:1.5rem}
 .nav-link.is-active{color:#7c9473}
+
+/* Location heroes and the shared quote band.
+   Brand colors match the compiled Tailwind tokens:
+   navy #1b3a4b, coral (sage) #7c9473, sky #a8c5d1. */
+:root {
+  --brand-navy: #1b3a4b;
+  --brand-coral: #7c9473;
+  --brand-sky: #a8c5d1;
+}
+
+.location-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  min-height: 34rem;
+  overflow: hidden;
+  background: var(--brand-navy);
+  color: #fff;
+}
+.location-hero-photo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+.location-hero-photo img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center;
+}
+.location-hero-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(10, 28, 40, 0.45) 0%, rgba(10, 28, 40, 0.72) 42%, rgba(10, 28, 40, 0.92) 100%);
+}
+.location-hero-inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 2.75rem 1rem 3.5rem;
+}
+.location-hero-crumb {
+  margin: 0 0 1.25rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: rgba(255, 255, 255, 0.86);
+}
+.location-hero-crumb a,
+.location-hero-crumb .text-slate-700 {
+  color: rgba(255, 255, 255, 0.86);
+}
+.location-hero-crumb a:hover {
+  color: #fff;
+}
+.location-hero h1 {
+  color: #fff;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.35);
+}
+.location-hero h1 .text-brand-coral {
+  color: #e7f0df;
+}
+.location-hero p.leading-relaxed {
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.3);
+}
+.location-hero-credit {
+  position: absolute;
+  z-index: 2;
+  right: 0.75rem;
+  bottom: 0.55rem;
+  left: 0.75rem;
+  margin: 0;
+  font-size: 0.6875rem;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.78);
+  text-align: right;
+}
+.location-hero-credit a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.location-hero-credit a:hover {
+  color: #fff;
+}
+
+.quote-cta {
+  background: var(--brand-navy);
+  color: #fff;
+}
+.quote-cta-inner {
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 2.75rem 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.25rem;
+}
+.quote-cta-text {
+  margin: 0;
+  max-width: 40rem;
+  font-family: Sora, Inter, system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 1.5rem;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+.quote-cta-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--brand-coral);
+  color: #fff;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  padding: 1rem 2rem;
+  border-radius: 0.375rem;
+  text-decoration: none;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.18);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.quote-cta-button:hover {
+  background: #fff;
+  color: var(--brand-navy);
+}
+.quote-cta-button:focus-visible,
+.location-hero-credit a:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+@media (min-width: 768px) {
+  .location-hero {
+    align-items: center;
+    min-height: 38rem;
+  }
+  .location-hero-shade {
+    background: linear-gradient(100deg, rgba(10, 28, 40, 0.92) 0%, rgba(27, 58, 75, 0.78) 46%, rgba(27, 58, 75, 0.38) 100%);
+  }
+  .location-hero-inner {
+    padding: 4.5rem 1rem 4.25rem;
+  }
+  .quote-cta-inner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    padding: 3.25rem 1rem;
+  }
+  .quote-cta-text {
+    font-size: 1.875rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .location-hero-credit {
+    text-align: left;
+  }
+}
