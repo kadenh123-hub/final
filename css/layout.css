@@ -1,0 +1,199 @@
+/* Round 2: one-row header, photo frames, hero, service-area map. */
+
+.site-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  height: 4.5rem;
+}
+.site-logo {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+.site-logo-img {
+  display: block;
+  height: 2.75rem;
+  width: auto;
+}
+.site-nav {
+  display: none;
+  flex: 1 1 auto;
+  align-items: stretch;
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+  min-width: 0;
+  height: 100%;
+  gap: 0.1rem;
+}
+.site-nav > a.nav-link,
+.site-nav .nav-parent {
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 0.35rem;
+  white-space: nowrap;
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  line-height: 1;
+}
+.site-nav .nav-item {
+  height: 100%;
+  align-items: center;
+}
+.nav-cta {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  height: auto;
+  margin-left: 0.4rem;
+  padding: 0.55rem 0.8rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(11, 28, 42, 0.12);
+}
+.header-menu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  background: transparent;
+  border: 0;
+  padding: 0.25rem;
+}
+@media (min-width: 1024px) {
+  .site-nav { display: flex; }
+  .header-menu-btn { display: none; }
+  .header-mobile-menu { display: none !important; }
+}
+@media (min-width: 1280px) {
+  .site-nav { gap: 0.35rem; }
+  .site-nav > a.nav-link,
+  .site-nav .nav-parent {
+    font-size: 0.8rem;
+    padding: 0 0.5rem;
+    letter-spacing: 0.06em;
+  }
+  .nav-cta {
+    margin-left: 0.65rem;
+    padding: 0.65rem 1rem;
+    font-size: 0.78rem;
+  }
+  .site-logo-img { height: 3rem; }
+}
+
+/* Photos fill a uniform frame. Overrides the preflight img { height: auto }. */
+img.media-cover,
+.media-frame img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.media-frame {
+  display: block;
+  overflow: hidden;
+  background: #e7eef2;
+}
+.job-card {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 12px rgba(11, 46, 89, 0.08);
+  background: #0b1c2a;
+}
+.job-card img.media-cover { aspect-ratio: 4 / 3; }
+.job-card-label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 1.4rem 0.75rem 0.55rem;
+  background: linear-gradient(to top, rgba(8, 22, 36, 0.82), rgba(8, 22, 36, 0));
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Hero photograph */
+.hero-photo { position: relative; isolation: isolate; }
+.hero-photo-bg {
+  position: absolute;
+  inset: 0;
+  background-color: #0b1c2a;
+  background-image: url("/images/hero.jpg");
+  background-image: image-set(
+    url("/images/hero.webp") type("image/webp"),
+    url("/images/hero.jpg") type("image/jpeg")
+  );
+  background-position: center 42%;
+  background-size: cover;
+  background-repeat: no-repeat;
+  z-index: 0;
+}
+.hero-photo-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(90deg, rgba(8, 22, 36, 0.9) 0%, rgba(8, 22, 36, 0.78) 42%, rgba(8, 22, 36, 0.55) 100%);
+}
+.hero-photo .hero-inner { position: relative; z-index: 2; }
+.hero-photo .eyebrow {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+.hero-photo h1 { color: #fff; }
+.hero-photo .hero-accent { color: #e7f3d8; }
+.hero-photo .hero-lead { color: #f8fafc; }
+.hero-photo .btn-secondary {
+  color: #fff;
+  border-color: #fff;
+  background: transparent;
+}
+.hero-photo .btn-secondary:hover {
+  background: #fff;
+  color: #0b1c2a;
+}
+@media (max-width: 767px) {
+  .hero-photo-shade {
+    background: linear-gradient(180deg, rgba(8, 22, 36, 0.88) 0%, rgba(8, 22, 36, 0.8) 100%);
+  }
+  .hero-photo-bg { background-position: center 30%; }
+}
+
+/* Compact interactive service map. z-index 0 keeps Leaflet controls under the sticky header. */
+.service-map {
+  position: relative;
+  z-index: 0;
+  height: 280px;
+  width: 100%;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 8px 24px rgba(11, 46, 89, 0.08);
+  background: #e7eef2;
+}
+@media (min-width: 1024px) {
+  .service-map { height: 400px; }
+}
+.city-pin { background: transparent; border: 0; }
+.city-pin-dot {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #e15a3a;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 3px rgba(11, 28, 42, 0.45);
+}
+.service-map .leaflet-container { height: 100%; width: 100%; font-family: Inter, ui-sans-serif, system-ui, sans-serif; }

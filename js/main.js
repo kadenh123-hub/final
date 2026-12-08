@@ -105,7 +105,105 @@ document.addEventListener('DOMContentLoaded', () => {
       setPct(next);
     });
   });
+
+  setupServiceMaps();
 });
+
+const SERVICE_CITIES = [
+  { name: 'Atlanta', lat: 33.7490, lng: -84.3880, href: '/locations/atlanta' },
+  { name: 'Sandy Springs', lat: 33.9304, lng: -84.3733, href: '/locations/sandy-springs' },
+  { name: 'Alpharetta', lat: 34.0754, lng: -84.2941, href: '/locations/alpharetta' },
+  { name: 'Marietta', lat: 33.9526, lng: -84.5499, href: '/locations/marietta' },
+  { name: 'Roswell', lat: 34.0232, lng: -84.3616, href: '/locations/roswell' },
+  { name: 'Johns Creek', lat: 34.0289, lng: -84.1986, href: '/locations/johns-creek' },
+  { name: 'Milton', lat: 34.1321, lng: -84.3007, href: '/locations/milton' },
+  { name: 'Woodstock', lat: 34.1015, lng: -84.5194, href: '/locations/woodstock' },
+  { name: 'Canton', lat: 34.2368, lng: -84.4908, href: '/locations/canton' },
+  { name: 'Dunwoody', lat: 33.9462, lng: -84.3346, href: '/locations/dunwoody' },
+  { name: 'Brookhaven', lat: 33.8651, lng: -84.3366, href: '/locations/brookhaven' },
+  { name: 'Smyrna', lat: 33.8839, lng: -84.5144, href: '/locations/smyrna' },
+  { name: 'Vinings', lat: 33.8676, lng: -84.4649, href: '/locations/vinings' },
+];
+
+function loadLeaflet() {
+  if (window.L) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+    css.integrity = 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=';
+    css.crossOrigin = '';
+    document.head.appendChild(css);
+    const script = document.createElement('script');
+    script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    script.integrity = 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';
+    script.crossOrigin = '';
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error('Leaflet failed to load'));
+    document.head.appendChild(script);
+  });
+}
+
+function initServiceMap(el) {
+  const map = L.map(el, { scrollWheelZoom: false, zoomControl: true });
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 18,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
+  }).addTo(map);
+  const icon = L.divIcon({
+    className: 'city-pin',
+    html: '<span class="city-pin-dot"></span>',
+    iconSize: [16, 16],
+    iconAnchor: [8, 8],
+  });
+  const bounds = [];
+  SERVICE_CITIES.forEach((city) => {
+    const marker = L.marker([city.lat, city.lng], { icon, title: city.name, keyboard: true, alt: city.name }).addTo(map);
+    marker.bindTooltip(city.name, { direction: 'top', offset: [0, -8] });
+    marker.on('click', () => { window.location.href = city.href; });
+    bounds.push([city.lat, city.lng]);
+  });
+  const fit = () => {
+    if (el.clientHeight < 1) return;
+    map.invalidateSize();
+    if (!el.dataset.fitted) {
+      map.fitBounds(bounds, { padding: [28, 28] });
+      el.dataset.fitted = '1';
+    }
+  };
+  map.whenReady(() => {
+    requestAnimationFrame(() => requestAnimationFrame(fit));
+  });
+  if (window.ResizeObserver) {
+    const ro = new ResizeObserver(() => fit());
+    ro.observe(el);
+  } else {
+    window.addEventListener('resize', () => map.invalidateSize());
+  }
+  el.addEventListener('click', () => { map.scrollWheelZoom.enable(); }, { once: true });
+}
+
+function setupServiceMaps() {
+  const maps = document.querySelectorAll('[data-service-map]');
+  if (!maps.length) return;
+  let started = false;
+  const start = () => {
+    if (started) return;
+    started = true;
+    loadLeaflet().then(() => maps.forEach(initServiceMap)).catch((err) => console.warn(err));
+  };
+  if (!('IntersectionObserver' in window)) {
+    start();
+    return;
+  }
+  const observer = new IntersectionObserver((entries) => {
+    if (entries.some((entry) => entry.isIntersecting)) {
+      observer.disconnect();
+      start();
+    }
+  }, { rootMargin: '240px' });
+  maps.forEach((el) => observer.observe(el));
+}
 
 function currentPath() {
   let path = window.location.pathname.replace(/\.html$/, '').replace(/\/index$/, '/');

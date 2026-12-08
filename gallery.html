@@ -25,6 +25,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/styles.css">
+<link rel="stylesheet" href="/css/layout.css">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -129,11 +130,11 @@
 
 
 <header class="sticky top-0 z-50 bg-white border-b border-slate-200 shadow-sm">
-  <div class="max-w-7xl mx-auto px-4 h-20 flex items-stretch justify-between">
-    <a href="/" class="flex items-center gap-3 self-center" aria-label="Under Pressure home">
-      <img src="/images/logo.png" alt="Under Pressure pressure washing and home services logo" class="h-14 w-auto">
+  <div class="site-bar max-w-7xl mx-auto px-4">
+    <a href="/" class="site-logo" aria-label="Under Pressure home">
+      <img src="/images/logo.png" alt="Under Pressure pressure washing and home services logo" class="site-logo-img">
     </a>
-    <nav class="hidden md:flex items-stretch h-full gap-8 text-sm font-bold text-slate-700 uppercase tracking-wide">
+    <nav class="site-nav font-bold text-slate-700 uppercase">
       <a href="/" data-nav-path="/" class="nav-link inline-flex items-center">Home</a>
       <a href="/about" data-nav-path="/about" class="nav-link inline-flex items-center">About</a>
       <div class="nav-item">
@@ -174,13 +175,13 @@
       <a href="/gallery" data-nav-path="/gallery" class="nav-link inline-flex items-center">Gallery</a>
       <a href="/#reviews-section" class="nav-link inline-flex items-center">Reviews</a>
       <a href="/faq" data-nav-path="/faq" class="nav-link inline-flex items-center">FAQ</a>
-      <a href="/quote" class="self-center bg-brand-coral text-white px-6 py-3 rounded font-black hover:bg-brand-navy transition shadow-md hover:shadow-lg transform hover:-translate-y-0.5">Get a Free Quote</a>
+      <a href="/quote" class="nav-cta bg-brand-coral text-white rounded font-black hover:bg-brand-navy transition">Get a Free Quote</a>
     </nav>
-    <button id="mobile-menu-btn" class="md:hidden text-brand-navy" aria-expanded="false" aria-controls="mobile-menu" aria-label="Toggle menu">
+    <button id="mobile-menu-btn" class="header-menu-btn text-brand-navy" aria-expanded="false" aria-controls="mobile-menu" aria-label="Toggle menu">
       <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
     </button>
   </div>
-  <div id="mobile-menu" class="hidden md:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-1 text-sm font-bold text-slate-700 uppercase tracking-wide max-h-[75vh] overflow-y-auto">
+  <div id="mobile-menu" class="hidden header-mobile-menu border-t border-slate-200 bg-white px-4 py-4 space-y-1 text-sm font-bold text-slate-700 uppercase tracking-wide max-h-[75vh] overflow-y-auto">
     <a href="/" class="block py-2">Home</a>
     <a href="/about" class="block py-2">About</a>
     <button data-accordion-toggle="mobile-services" class="w-full text-left py-2 flex justify-between items-center">Services <span>&#9662;</span></button>
@@ -207,64 +208,82 @@
     <div class="text-center max-w-3xl mx-auto mb-14">
       <span class="text-brand-coral font-black tracking-widest uppercase text-sm">See The Difference</span>
       <h1 class="text-4xl sm:text-5xl font-display font-black text-brand-navy tracking-tight mt-2 mb-4">Before &amp; After Gallery</h1>
-      <p class="text-slate-600">Drag the slider to see a real driveway soft-washing result, then browse recent jobs across Metro Atlanta.</p>
+      <p class="text-slate-600">Drag either slider. Each pair is the same walkway or the same deck, before and after.</p>
     </div>
-    <div class="max-w-2xl mx-auto mb-16">
-    <div class="ba-slider">
-      <img src="/images/gallery/driveway-before.jpg" alt="Dirty concrete driveway before pressure washing in Atlanta, GA" class="ba-before">
-      <img src="/images/gallery/driveway-after.jpg" alt="The same driveway after pressure washing in Atlanta, GA" class="ba-after">
-      <span class="ba-label before">Before</span>
-      <span class="ba-label after">After</span>
-      <div class="ba-handle" role="slider" tabindex="0" aria-label="Before and after comparison" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-orientation="horizontal">
-        <span class="ba-handle-knob" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="22" height="22" focusable="false" aria-hidden="true"><path d="M9 6 L4 12 L9 18 M15 6 L20 12 L15 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </span>
-      </div>
+    <div class="grid lg:grid-cols-2 gap-8 mb-16">
+      <figure>
+        <div class="ba-slider">
+          <img src="/images/gallery/walk-before.jpg" alt="Dirty curved stone walkway before pressure washing" class="ba-before" style="object-position:center 55%">
+          <img src="/images/gallery/walk-after.jpg" alt="The same curved walkway after pressure washing" class="ba-after" style="object-position:center 55%">
+          <span class="ba-label before">Before</span>
+          <span class="ba-label after">After</span>
+          <div class="ba-handle" role="slider" tabindex="0" aria-label="Curved walkway before and after" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-orientation="horizontal">
+            <span class="ba-handle-knob" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" focusable="false" aria-hidden="true"><path d="M9 6 L4 12 L9 18 M15 6 L20 12 L15 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </div>
+        </div>
+        <figcaption class="text-center text-sm text-slate-500 mt-3">Curved stone walkway, same view</figcaption>
+      </figure>
+      <figure>
+        <div class="ba-slider">
+          <img src="/images/gallery/deck-before.jpg" alt="Weathered wood deck before staining" class="ba-before" style="object-position:center 60%">
+          <img src="/images/gallery/deck-after.jpg" alt="The same deck after staining" class="ba-after" style="object-position:center 62%">
+          <span class="ba-label before">Before</span>
+          <span class="ba-label after">After</span>
+          <div class="ba-handle" role="slider" tabindex="0" aria-label="Deck staining before and after" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-orientation="horizontal">
+            <span class="ba-handle-knob" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" focusable="false" aria-hidden="true"><path d="M9 6 L4 12 L9 18 M15 6 L20 12 L15 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </div>
+        </div>
+        <figcaption class="text-center text-sm text-slate-500 mt-3">Deck staining, same deck</figcaption>
+      </figure>
     </div>
-</div>
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="rounded-lg overflow-hidden shadow-md border border-slate-100"><picture><source srcset="/images/jobs/driveway.webp" type="image/webp"><img class="media-cover" style="object-position:center 70%" src="/images/jobs/driveway.jpg" alt="Clean concrete driveway after washing" loading="lazy"></picture></div>
+      <div class="rounded-lg overflow-hidden shadow-md border border-slate-100"><picture><source srcset="/images/jobs/house-washing.webp" type="image/webp"><img class="media-cover" style="object-position:center 42%" src="/images/jobs/house-washing.jpg" alt="House after a soft wash with the wash rig out front" loading="lazy"></picture></div>
+      <div class="rounded-lg overflow-hidden shadow-md border border-slate-100"><picture><source srcset="/images/gallery/walk-after.webp" type="image/webp"><img class="media-cover" style="object-position:center 55%" src="/images/gallery/walk-after.jpg" alt="Curved stone walkway after pressure washing" loading="lazy"></picture></div>
+      <div class="rounded-lg overflow-hidden shadow-md border border-slate-100"><picture><source srcset="/images/jobs/commercial.webp" type="image/webp"><img class="media-cover" style="object-position:30% 50%" src="/images/jobs/commercial.jpg" alt="Cleaned concrete stadium bleachers with pink seats and a red press box" loading="lazy"></picture></div>
+      
       <div class="rounded-lg overflow-hidden shadow-md border border-slate-100">
-        <img src="/images/gallery/driveway-after.jpg" alt="Clean driveway after pressure washing in Atlanta, GA" loading="lazy" class="w-full h-48 object-cover hover:scale-105 transition duration-300">
+        <img src="/images/gallery/driveway-after.jpg" alt="Clean driveway after pressure washing in Atlanta, GA" loading="lazy" class="media-cover hover:scale-105 transition duration-300">
       </div>
 
       <div class="rounded-lg overflow-hidden shadow-md border border-slate-100">
-        <img src="/images/gallery/house-exterior.jpg" alt="House pressure washing service on a Sandy Springs home exterior" loading="lazy" class="w-full h-48 object-cover hover:scale-105 transition duration-300">
+        <img src="/images/gallery/house-exterior.jpg" alt="House pressure washing service on a Sandy Springs home exterior" loading="lazy" class="media-cover hover:scale-105 transition duration-300">
       </div>
 
       <div class="rounded-lg overflow-hidden shadow-md border border-slate-100">
-        <img src="/images/gallery/deck.jpg" alt="Deck staining and wood deck restoration in Atlanta" loading="lazy" class="w-full h-48 object-cover hover:scale-105 transition duration-300">
+        <img src="/images/gallery/deck.jpg" alt="Deck staining and wood deck restoration in Atlanta" loading="lazy" class="media-cover hover:scale-105 transition duration-300">
       </div>
 
       <div class="rounded-lg overflow-hidden shadow-md border border-slate-100">
-        <img src="/images/gallery/home-soft-wash.jpg" alt="Home exterior soft washing and pressure cleaning near Atlanta GA" loading="lazy" class="w-full h-48 object-cover hover:scale-105 transition duration-300">
+        <img src="/images/gallery/home-soft-wash.jpg" alt="Home exterior soft washing and pressure cleaning near Atlanta GA" loading="lazy" class="media-cover hover:scale-105 transition duration-300">
       </div>
 
       <div class="rounded-lg overflow-hidden shadow-md border border-slate-100">
-        <img src="/images/gallery/pool-deck.jpg" alt="Pool deck and patio pressure washing service in Metro Atlanta" loading="lazy" class="w-full h-48 object-cover hover:scale-105 transition duration-300">
+        <img src="/images/gallery/pool-deck.jpg" alt="Pool deck and patio pressure washing service in Metro Atlanta" loading="lazy" class="media-cover hover:scale-105 transition duration-300">
       </div>
 
       <div class="rounded-lg overflow-hidden shadow-md border border-slate-100">
-        <img src="/images/gallery/brick-exterior.jpg" alt="Brick exterior pressure washing service Sandy Springs" loading="lazy" class="w-full h-48 object-cover hover:scale-105 transition duration-300">
+        <img src="/images/gallery/brick-exterior.jpg" alt="Brick exterior pressure washing service Sandy Springs" loading="lazy" class="media-cover hover:scale-105 transition duration-300">
       </div>
 
       <div class="rounded-lg overflow-hidden shadow-md border border-slate-100">
-        <img src="/images/gallery/bluestone-patio.jpg" alt="Blue stone patio power washing service Atlanta GA" loading="lazy" class="w-full h-48 object-cover hover:scale-105 transition duration-300">
+        <img src="/images/gallery/bluestone-patio.jpg" alt="Blue stone patio power washing service Atlanta GA" loading="lazy" class="media-cover hover:scale-105 transition duration-300">
       </div>
 
       <div class="rounded-lg overflow-hidden shadow-md border border-slate-100">
-        <img src="/images/gallery/pool-deck-atlanta.jpg" alt="Pool deck pressure washing in Atlanta, Georgia" loading="lazy" class="w-full h-48 object-cover hover:scale-105 transition duration-300">
+        <img src="/images/gallery/pool-deck-atlanta.jpg" alt="Pool deck pressure washing in Atlanta, Georgia" loading="lazy" class="media-cover hover:scale-105 transition duration-300">
       </div>
 
       <div class="rounded-lg overflow-hidden shadow-md border border-slate-100">
-        <img src="/images/gallery/brick-mailbox.jpg" alt="Brick mailbox power washing detail service" loading="lazy" class="w-full h-48 object-cover hover:scale-105 transition duration-300">
+        <img src="/images/gallery/brick-mailbox.jpg" alt="Brick mailbox power washing detail service" loading="lazy" class="media-cover hover:scale-105 transition duration-300">
       </div>
 
       <div class="rounded-lg overflow-hidden shadow-md border border-slate-100">
-        <img src="/images/gallery/patio-sandy-springs.jpg" alt="Pool deck and patio pressure washing Sandy Springs GA" loading="lazy" class="w-full h-48 object-cover hover:scale-105 transition duration-300">
+        <img src="/images/gallery/patio-sandy-springs.jpg" alt="Pool deck and patio pressure washing Sandy Springs GA" loading="lazy" class="media-cover hover:scale-105 transition duration-300">
       </div>
 
       <div class="rounded-lg overflow-hidden shadow-md border border-slate-100">
-        <img src="/images/gallery/stone-patio.jpg" alt="Stone patio pressure washing before and after Atlanta" loading="lazy" class="w-full h-48 object-cover hover:scale-105 transition duration-300">
+        <img src="/images/gallery/stone-patio.jpg" alt="Stone patio pressure washing before and after Atlanta" loading="lazy" class="media-cover hover:scale-105 transition duration-300">
       </div></div>
   </section>
 </main>
