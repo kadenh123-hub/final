@@ -208,14 +208,20 @@
 
 
 <main class="flex-1">
-  <nav aria-label="Breadcrumb" class="max-w-7xl mx-auto px-4 pt-6 text-xs text-slate-500"><a href="/" class="hover:text-brand-coral">Home</a> &rsaquo; <a href="/locations/" class="hover:text-brand-coral">Service Areas</a> &rsaquo; <span class="text-slate-700 font-semibold">Vinings, GA</span></nav>
-  <section class="bg-brand-light py-16 lg:py-20 border-b border-slate-200 mt-4">
-    <div class="max-w-7xl mx-auto px-4">
-      <span class="eyebrow mb-6">Local Service Area</span>
-      <h1 class="text-4xl sm:text-5xl font-display font-black text-brand-navy tracking-tight mb-6 mt-4">Pressure Washing &amp; Exterior Cleaning in <span class="text-brand-coral">Vinings, GA</span></h1>
+  <section class="location-hero">
+    <picture class="location-hero-photo">
+      <source srcset="/images/locations/vinings.webp" type="image/webp">
+      <img src="/images/locations/vinings.jpg" alt="The Old Vinings Inn in Vinings, Georgia" width="1920" height="1080" fetchpriority="high">
+    </picture>
+    <div class="location-hero-shade" aria-hidden="true"></div>
+    <div class="location-hero-inner">
+      <nav aria-label="Breadcrumb" class="location-hero-crumb"><a href="/" class="hover:text-brand-coral">Home</a> &rsaquo; <a href="/locations/" class="hover:text-brand-coral">Service Areas</a> &rsaquo; <span class="text-slate-700 font-semibold">Vinings, GA</span></nav>
+      <span class="eyebrow mb-6"><span class="w-2 h-2 rounded-full bg-brand-blue" aria-hidden="true"></span> Local Service Area</span>
+      <h1 class="text-4xl sm:text-5xl lg:text-6xl font-display font-black text-brand-navy tracking-tight leading-[1.1] mb-6">Pressure Washing &amp; Exterior Cleaning in <span class="text-brand-coral">Vinings, GA</span></h1>
       <p class="text-slate-600 text-lg max-w-2xl leading-relaxed">Vinings is small, walkable, and close to the Cumberland/Truist Park area.</p>
       <a href="/quote" class="btn-primary mt-8">Get a Quote For Your Vinings Property</a>
     </div>
+    <p class="location-hero-credit">Photo: <a href="https://commons.wikimedia.org/wiki/File:Old_Vinings_Inn,_Vinings_GA.jpg" target="_blank" rel="noopener noreferrer">Old Vinings Inn</a> by John Phelan, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="license noopener noreferrer">CC BY 4.0</a> (cropped and resized)</p>
   </section>
   <section class="py-16 max-w-7xl mx-auto px-4">
     <p class="text-slate-600 leading-relaxed mb-8 max-w-3xl">We adjust for tightly packed properties near heavy traffic corridors, using the same soft-wash-first approach on every property in Vinings.</p>
@@ -236,6 +242,13 @@
   </section>
 </main>
 
+
+<section class="quote-cta" aria-labelledby="quote-cta-heading">
+  <div class="quote-cta-inner">
+    <h2 id="quote-cta-heading" class="quote-cta-text">Ready for a cleaner property? Get your free instant quote.</h2>
+    <a href="/quote" class="quote-cta-button">Get a Quote</a>
+  </div>
+</section>
 
 <footer class="bg-brand-navy text-slate-300 py-12 border-t border-slate-800">
   <div class="max-w-7xl mx-auto px-4 grid md:grid-cols-4 gap-8 text-sm">
