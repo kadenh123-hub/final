@@ -107,6 +107,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   setupServiceMaps();
+  setupQuoteForm();
 });
 
 const SERVICE_CITIES = [
@@ -216,15 +217,236 @@ function currentPath() {
 function encodeFormData(data) {
   return Object.keys(data).map((k) => encodeURIComponent(k) + '=' + encodeURIComponent(data[k] == null ? '' : data[k])).join('&');
 }
-let selectedServices = [];
-let squareFootage = 2500;
+
+// Rates are dollars per sq ft. Unmatched service names use the house rate.
+// Round in integer hundredths so 0.35 * sqft lands on the decimal half-step.
+// Plain Math.round(sqft * 0.35) is $1 low wherever the true product is x.5,
+// because 0.35 is not exact in binary (650 sq ft is 227.5, which must be $228).
+const QUOTE_RATES = [
+  { match: 'House Washing', min: 0.15, max: 0.25 },
+  { match: 'Roof Washing', min: 0.20, max: 0.35 },
+  { match: 'Concrete Cleaning', min: 0.10, max: 0.17 },
+  { match: 'Deck Staining', min: 0.75, max: 1.25 },
+  { match: 'Commercial Building Cleaning', min: 0.10, max: 0.25 },
+  { match: 'Pressure Washing', min: 0.10, max: 0.20 },
+];
+const DEFAULT_QUOTE_RATE = { min: 0.15, max: 0.25 };
+const JOB_MINIMUM = 200;
+const SQFT_MIN = 500;
+const SQFT_MAX = 6000;
+const SQFT_STEP = 100;
+
+function roundRate(sqft, rate) {
+  const hundredths = Math.round(rate * 100);
+  return Math.round((sqft * hundredths) / 100);
+}
+
+function priceLine(name, sqft) {
+  const rate = QUOTE_RATES.find((r) => name === r.match) || DEFAULT_QUOTE_RATE;
+  return {
+    name,
+    sqft,
+    minPrice: roundRate(sqft, rate.min),
+    maxPrice: roundRate(sqft, rate.max),
+  };
+}
+
+// Line prices stay raw. The $200 floor applies once, to the job total:
+// if the summed high end is under $200 the total is a flat $200;
+// otherwise the low end is raised to $200 when the raw sum is lower,
+// and the high end is left exactly where the rates put it.
+function priceJob(lines) {
+  const sumMin = lines.reduce((sum, line) => sum + line.minPrice, 0);
+  const sumMax = lines.reduce((sum, line) => sum + line.maxPrice, 0);
+  if (sumMax < JOB_MINIMUM) {
+    return { sumMin, sumMax, totalMin: JOB_MINIMUM, totalMax: JOB_MINIMUM, flat: true };
+  }
+  return { sumMin, sumMax, totalMin: Math.max(JOB_MINIMUM, sumMin), totalMax: sumMax, flat: false };
+}
+
+function formatDollars(amount) {
+  return '$' + amount.toLocaleString('en-US');
+}
+
+function formatRange(min, max) {
+  return formatDollars(min) + ' - ' + formatDollars(max);
+}
+
+function formatJobTotal(job) {
+  if (job.flat) return formatDollars(JOB_MINIMUM);
+  return formatRange(job.totalMin, job.totalMax);
+}
+
+function typedSqft(input) {
+  if (input.validity && input.validity.badInput) return null;
+  const text = input.value.trim();
+  if (!/^\d+(\.\d+)?$/.test(text)) return null;
+  const n = Number(text);
+  if (!Number.isInteger(n)) return null;
+  return n;
+}
+
+function readSqft(input) {
+  if (input.validity && input.validity.badInput) return { error: 'Enter a whole number.' };
+  const text = input.value.trim();
+  if (text === '') return { error: 'Enter the square feet for this service.' };
+  const n = typedSqft(input);
+  if (n == null) return { error: 'Enter a whole number.' };
+  if (n < SQFT_MIN || n > SQFT_MAX) return { error: 'Enter between 500 and 6,000.' };
+  return { value: n };
+}
+
+function showSqftError(card, message) {
+  const err = card.querySelector('.q-sqft-error');
+  const input = card.querySelector('.q-sqft-input');
+  if (err) {
+    err.textContent = message;
+    err.classList.remove('hidden');
+  }
+  if (input) input.setAttribute('aria-invalid', 'true');
+}
+
+function clearSqftError(card) {
+  const err = card.querySelector('.q-sqft-error');
+  const input = card.querySelector('.q-sqft-input');
+  if (err) {
+    err.textContent = '';
+    err.classList.add('hidden');
+  }
+  if (input) input.removeAttribute('aria-invalid');
+}
+
+function collectServices() {
+  const checks = Array.from(document.querySelectorAll('.q-check:checked'));
+  const items = [];
+  let invalid = false;
+  let firstInvalid = null;
+  checks.forEach((check) => {
+    const card = check.closest('.q-service');
+    const input = card.querySelector('.q-sqft-input');
+    const result = readSqft(input);
+    if (result.error) {
+      invalid = true;
+      if (!firstInvalid) firstInvalid = input;
+      showSqftError(card, result.error);
+    } else {
+      clearSqftError(card);
+      items.push({ name: check.value, sqft: result.value });
+    }
+  });
+  return { items, invalid, empty: checks.length === 0, firstInvalid };
+}
+
+function setStep1Error(message) {
+  const banner = document.getElementById('q-error-1');
+  if (!banner) return;
+  if (!message) {
+    banner.textContent = '';
+    banner.classList.add('hidden');
+    return;
+  }
+  banner.textContent = message;
+  banner.classList.remove('hidden');
+}
+
+function syncServiceCard(check) {
+  const card = check.closest('.q-service');
+  if (!card) return;
+  const panel = card.querySelector('.q-sqft');
+  const on = check.checked;
+  card.classList.toggle('is-checked', on);
+  if (panel) {
+    panel.classList.toggle('hidden', !on);
+    panel.setAttribute('aria-hidden', on ? 'false' : 'true');
+  }
+  if (!on) clearSqftError(card);
+}
+
+function stepSqft(input, dir) {
+  const current = typedSqft(input);
+  let next = current == null ? SQFT_MIN : current + dir * SQFT_STEP;
+  if (next < SQFT_MIN) next = SQFT_MIN;
+  if (next > SQFT_MAX) next = SQFT_MAX;
+  input.value = String(next);
+  const card = input.closest('.q-service');
+  if (card) clearSqftError(card);
+}
+
+function readReferral() {
+  const selected = document.querySelector('.q-referral-btn[aria-pressed="true"]');
+  const preset = selected ? selected.getAttribute('data-source') || '' : '';
+  const textEl = document.getElementById('q-referral-text');
+  const text = textEl ? textEl.value.trim() : '';
+  if (preset && text) return preset + ' — ' + text;
+  return preset || text;
+}
+
+function setupQuoteForm() {
+  if (!document.querySelector('.q-check')) return;
+  document.querySelectorAll('.q-check').forEach((check) => {
+    syncServiceCard(check);
+    check.addEventListener('change', () => {
+      syncServiceCard(check);
+      setStep1Error('');
+    });
+  });
+  document.querySelectorAll('.q-step').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const wrap = btn.closest('.q-stepper');
+      const input = wrap ? wrap.querySelector('.q-sqft-input') : null;
+      if (!input) return;
+      stepSqft(input, Number(btn.getAttribute('data-dir')) || 1);
+    });
+  });
+  document.querySelectorAll('.q-sqft-input').forEach((input) => {
+    input.addEventListener('blur', () => {
+      const card = input.closest('.q-service');
+      const check = card ? card.querySelector('.q-check') : null;
+      if (!card || !check || !check.checked) return;
+      const result = readSqft(input);
+      if (result.error) showSqftError(card, result.error);
+      else clearSqftError(card);
+    });
+    input.addEventListener('wheel', (event) => {
+      event.preventDefault();
+    }, { passive: false });
+  });
+  document.querySelectorAll('.q-referral-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const wasOn = btn.getAttribute('aria-pressed') === 'true';
+      document.querySelectorAll('.q-referral-btn').forEach((other) => {
+        other.setAttribute('aria-pressed', 'false');
+        other.classList.remove('is-selected');
+      });
+      if (!wasOn) {
+        btn.setAttribute('aria-pressed', 'true');
+        btn.classList.add('is-selected');
+      }
+      const err = document.getElementById('q-error-referral');
+      if (err) err.classList.add('hidden');
+    });
+  });
+  const referralText = document.getElementById('q-referral-text');
+  if (referralText) {
+    referralText.addEventListener('input', () => {
+      const err = document.getElementById('q-error-referral');
+      if (err) err.classList.add('hidden');
+    });
+  }
+}
 
 function validateStep1() {
-  const checks = document.querySelectorAll('.q-check:checked');
-  if (checks.length === 0) { document.getElementById('q-error-1').classList.remove('hidden'); return; }
-  document.getElementById('q-error-1').classList.add('hidden');
-  selectedServices = Array.from(checks).map((c) => c.value);
-  squareFootage = parseInt(document.getElementById('q-sqft').value, 10);
+  const collected = collectServices();
+  if (collected.empty) {
+    setStep1Error('Please select at least one service.');
+    return;
+  }
+  if (collected.invalid) {
+    setStep1Error('Enter a square footage between 500 and 6,000 for each selected service.');
+    if (collected.firstInvalid) collected.firstInvalid.focus();
+    return;
+  }
+  setStep1Error('');
   goToQuoteStep(2);
 }
 
@@ -244,37 +466,27 @@ async function submitQuote() {
   const c = cityEl.value;
   const submitError = document.getElementById('q-error-submit');
   if (submitError) submitError.classList.add('hidden');
-  if (!n || !e || !p || !c || !e.includes('@')) {
-    document.getElementById('q-error-2').classList.remove('hidden');
+  const contactOk = Boolean(n && e && p && c && e.includes('@'));
+  const referral = readReferral();
+  const referralError = document.getElementById('q-error-referral');
+  document.getElementById('q-error-2').classList.toggle('hidden', contactOk);
+  if (referralError) referralError.classList.toggle('hidden', Boolean(referral));
+  if (!contactOk || !referral) return;
+
+  const collected = collectServices();
+  if (collected.empty || collected.invalid) {
+    if (collected.empty) setStep1Error('Please select at least one service.');
+    else setStep1Error('Enter a square footage between 500 and 6,000 for each selected service.');
+    goToQuoteStep(1);
+    if (collected.firstInvalid) collected.firstInvalid.focus();
     return;
   }
-  document.getElementById('q-error-2').classList.add('hidden');
 
-  // Each range is about half as wide as before, centered on the same midpoint.
-  const rateTable = [
-    { match: 'House Washing', min: 0.193, max: 0.298 },
-    { match: 'Roof Washing', min: 0.263, max: 0.388 },
-    { match: 'Concrete Cleaning', min: 0.178, max: 0.293 },
-    { match: 'Deck Staining', min: 0.235, max: 0.345 },
-    { match: 'Commercial Building Cleaning', min: 0.313, max: 0.438 },
-    { match: 'Pressure Washing', min: 0.208, max: 0.323 },
-  ];
-  const defaultRate = { min: 0.193, max: 0.298 };
-
-  const serviceBreakdown = selectedServices.map((s) => {
-    const rate = rateTable.find((r) => s === r.match) || defaultRate;
-    const minPrice = Math.max(199, Math.round(squareFootage * rate.min));
-    // The old max floor was a flat $249 (the $199 floor plus $50). Tie it to the
-    // min instead so a small job still shows a range and the max cannot fall
-    // to or below the min when the floor is what sets the price.
-    const maxPrice = Math.max(minPrice + 50, Math.round(squareFootage * rate.max));
-    return { name: s, minPrice, maxPrice };
-  });
-
-  const totalMin = serviceBreakdown.reduce((sum, s) => sum + s.minPrice, 0);
-  const totalMax = serviceBreakdown.reduce((sum, s) => sum + s.maxPrice, 0);
-  const estimatedPriceRange = `$${totalMin.toLocaleString()} - $${totalMax.toLocaleString()}`;
-  const priceBreakdown = serviceBreakdown.map((s) => `${s.name}: $${s.minPrice.toLocaleString()} - $${s.maxPrice.toLocaleString()}`).join(' | ');
+  const serviceBreakdown = collected.items.map((item) => priceLine(item.name, item.sqft));
+  const job = priceJob(serviceBreakdown);
+  const estimatedPriceRange = formatJobTotal(job);
+  const priceBreakdown = serviceBreakdown.map((s) => `${s.name} (${s.sqft.toLocaleString('en-US')} sq ft): ${formatRange(s.minPrice, s.maxPrice)}`).join(' | ');
+  const squareFootage = serviceBreakdown.map((s) => `${s.name}: ${s.sqft}`).join('; ');
   const bot = document.querySelector('form[name="quote-request"] input[name="bot-field"]');
   const leadPayload = {
     "form-name": "quote-request",
@@ -283,8 +495,9 @@ async function submitQuote() {
     email: e,
     phone: p,
     city: c,
-    services: selectedServices.join(', '),
-    squareFootage: String(squareFootage),
+    referralSource: referral,
+    services: serviceBreakdown.map((s) => s.name).join(', '),
+    squareFootage,
     estimatedPriceRange,
     priceBreakdown,
     source: "Website Instant Quote Funnel",
@@ -313,11 +526,11 @@ async function submitQuote() {
   btn.innerHTML = origText;
   const breakdownEl = document.getElementById('res-breakdown');
   breakdownEl.innerHTML = serviceBreakdown.map((s) => `
-    <div class="flex justify-between items-center py-2 border-b border-slate-100 last:border-0">
-      <span class="text-sm font-semibold text-slate-700">${s.name}</span>
-      <span class="text-sm font-bold text-brand-navy">$${s.minPrice.toLocaleString()} - $${s.maxPrice.toLocaleString()}</span>
+    <div class="q-line py-2 border-b border-slate-100">
+      <span class="text-sm font-semibold text-slate-700">${s.name}<span class="block text-xs font-semibold text-slate-500">${s.sqft.toLocaleString('en-US')} sq ft</span></span>
+      <span class="q-line-price text-sm font-bold text-brand-navy">${formatRange(s.minPrice, s.maxPrice)}</span>
     </div>`).join('');
-  document.getElementById('res-sqft').innerText = `${squareFootage.toLocaleString()} SQ FT`;
+  document.getElementById('res-sqft').innerText = serviceBreakdown.map((s) => `${s.name}: ${s.sqft.toLocaleString('en-US')} SQ FT`).join('\n');
   document.getElementById('res-price').innerText = estimatedPriceRange;
   document.getElementById('res-name').innerText = n.split(' ')[0];
   document.getElementById('res-email').innerText = e;
