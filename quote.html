@@ -193,6 +193,7 @@
     <input type="text" name="referralSource">
     <input type="text" name="services">
     <input type="text" name="squareFootage">
+    <input type="text" name="windowScreens">
     <input type="text" name="estimatedPriceRange">
     <input type="text" name="source">
     <input type="text" name="priceBreakdown">
@@ -321,8 +322,12 @@
                 <input type="number" id="q-windows" class="q-sqft-input" data-unit="windows" data-min="10" data-max="90" data-step="1" inputmode="numeric" min="10" max="90" step="1" placeholder="10–90" autocomplete="off">
                 <button type="button" class="q-step" data-dir="1" aria-label="Increase Window Cleaning window count">+</button>
               </div>
-              <p class="q-sqft-hint">$4-$9 per window</p>
+              <p id="q-windows-rate" class="q-sqft-hint">$5-$9 per window</p>
               <p class="q-sqft-hint">10–90 windows</p>
+              <label class="q-screens flex items-center gap-3 mt-3 cursor-pointer">
+                <input type="checkbox" id="q-window-screens" class="q-screens-check w-5 h-5 accent-brand-coral">
+                <span class="text-sm font-bold text-brand-navy">Screens on windows?</span>
+              </label>
               <p class="q-sqft-error hidden" role="alert"></p>
             </div>
           </div>

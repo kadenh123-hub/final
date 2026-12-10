@@ -232,7 +232,9 @@ const QUOTE_RATES = [
   { match: 'Deck Staining', min: 0.75, max: 1.25 },
   { match: 'Commercial Building Cleaning', min: 0.10, max: 0.25 },
   { match: 'Pressure Washing', min: 0.10, max: 0.20 },
-  { match: 'Window Cleaning', min: 4, max: 9, unit: 'windows' },
+  // min/max is the base per-window rate. screensMin/screensMax applies when
+  // "Screens on windows?" is checked.
+  { match: 'Window Cleaning', min: 5, max: 9, screensMin: 7, screensMax: 11, unit: 'windows' },
 ];
 const DEFAULT_QUOTE_RATE = { min: 0.15, max: 0.25 };
 const JOB_MINIMUM = 200;
@@ -249,15 +251,28 @@ function rateFor(name) {
   return QUOTE_RATES.find((r) => name === r.match) || DEFAULT_QUOTE_RATE;
 }
 
-function priceLine(name, quantity) {
+function priceLine(name, quantity, options) {
   const rate = rateFor(name);
+  const screens = !!(options && options.screens && rate.screensMin != null);
+  const min = screens ? rate.screensMin : rate.min;
+  const max = screens ? rate.screensMax : rate.max;
   return {
     name,
     quantity,
     unit: rate.unit || 'sqft',
-    minPrice: roundRate(quantity, rate.min),
-    maxPrice: roundRate(quantity, rate.max),
+    screens,
+    rateMin: min,
+    rateMax: max,
+    minPrice: roundRate(quantity, min),
+    maxPrice: roundRate(quantity, max),
   };
+}
+
+function windowRateLabel(screens) {
+  const rate = rateFor('Window Cleaning');
+  const min = screens ? rate.screensMin : rate.min;
+  const max = screens ? rate.screensMax : rate.max;
+  return '$' + min + '-$' + max + ' per window';
 }
 
 function formatQuantity(line) {
@@ -269,19 +284,23 @@ function formatQuantity(line) {
 function formatQuantityDetail(line) {
   const quantity = formatQuantity(line);
   if (line.unit !== 'windows') return quantity;
-  const rate = rateFor(line.name);
-  return quantity + ' · $' + rate.min + '-$' + rate.max + ' per window';
+  const screens = line.screens ? 'screens yes' : 'screens no';
+  return quantity + ' · $' + line.rateMin + '-$' + line.rateMax + ' per window · ' + screens;
 }
 
 function formatQuantitySummary(line) {
   if (line.unit === 'windows') {
-    return line.name + ': ' + line.quantity.toLocaleString('en-US') + (line.quantity === 1 ? ' window' : ' windows');
+    const noun = line.quantity === 1 ? ' window' : ' windows';
+    const screens = line.screens ? 'screens yes' : 'screens no';
+    return line.name + ': ' + line.quantity.toLocaleString('en-US') + noun + ', ' + screens;
   }
   return line.name + ': ' + line.quantity.toLocaleString('en-US') + ' SQ FT';
 }
 
 function formatQuantityField(line) {
-  if (line.unit === 'windows') return line.name + ': ' + line.quantity + ' windows';
+  if (line.unit === 'windows') {
+    return line.name + ': ' + line.quantity + ' windows, screens: ' + (line.screens ? 'Yes' : 'No');
+  }
   return line.name + ': ' + line.quantity;
 }
 
@@ -387,7 +406,12 @@ function collectServices() {
       showSqftError(card, result.error);
     } else {
       clearSqftError(card);
-      items.push({ name: check.value, quantity: result.value });
+      const screensEl = card.querySelector('.q-screens-check');
+      items.push({
+        name: check.value,
+        quantity: result.value,
+        screens: !!(screensEl && screensEl.checked),
+      });
     }
   });
   return { items, invalid, empty: checks.length === 0, firstInvalid };
@@ -468,6 +492,15 @@ function setupQuoteForm() {
       event.preventDefault();
     }, { passive: false });
   });
+  const screens = document.getElementById('q-window-screens');
+  if (screens) {
+    const syncRate = () => {
+      const label = document.getElementById('q-windows-rate');
+      if (label) label.textContent = windowRateLabel(screens.checked);
+    };
+    screens.addEventListener('change', syncRate);
+    syncRate();
+  }
 }
 
 function setupReferral() {
@@ -543,11 +576,13 @@ async function submitQuote() {
     return;
   }
 
-  const serviceBreakdown = collected.items.map((item) => priceLine(item.name, item.quantity));
+  const serviceBreakdown = collected.items.map((item) => priceLine(item.name, item.quantity, { screens: item.screens }));
   const job = priceJob(serviceBreakdown);
   const estimatedPriceRange = formatJobTotal(job);
   const priceBreakdown = serviceBreakdown.map((s) => `${s.name} (${formatQuantityDetail(s)}): ${formatRange(s.minPrice, s.maxPrice)}`).join(' | ');
   const squareFootage = serviceBreakdown.map((s) => formatQuantityField(s)).join('; ');
+  const windowLine = serviceBreakdown.find((s) => s.unit === 'windows');
+  const windowScreens = windowLine ? (windowLine.screens ? 'Yes' : 'No') : 'N/A';
   const bot = document.querySelector('form[name="quote-request"] input[name="bot-field"]');
   const leadPayload = {
     "form-name": "quote-request",
@@ -559,6 +594,7 @@ async function submitQuote() {
     referralSource: referral,
     services: serviceBreakdown.map((s) => s.name).join(', '),
     squareFootage,
+    windowScreens,
     estimatedPriceRange,
     priceBreakdown,
     source: "Website Instant Quote Funnel",
