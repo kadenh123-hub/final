@@ -190,8 +190,10 @@
     <input type="email" name="email">
     <input type="tel" name="phone">
     <input type="text" name="city">
+    <input type="text" name="referralSource">
     <input type="text" name="services">
     <input type="text" name="squareFootage">
+    <input type="text" name="windowScreens">
     <input type="text" name="estimatedPriceRange">
     <input type="text" name="source">
     <input type="text" name="priceBreakdown">
@@ -209,34 +211,126 @@
         <div id="q-tab-3" class="text-slate-400 flex flex-col items-center gap-1"><span class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center">3</span>Quote</div>
       </div>
       <div id="q-step-1" class="space-y-8">
-        <div class="text-center mb-8"><h1 class="text-3xl font-display font-black text-brand-navy tracking-tight">What can we clean for you?</h1><p class="text-slate-500 mt-2">Select your services below to get an instant ballpark estimate.</p></div>
-        <div id="q-error-1" class="hidden bg-red-50 text-red-600 border border-red-200 text-sm font-bold p-4 rounded text-center">Please select at least one service.</div>
-        <div class="grid sm:grid-cols-2 gap-4">
-        <label class="flex items-center gap-4 p-5 bg-white border-2 border-slate-100 rounded cursor-pointer hover:border-brand-coral transition shadow-sm">
-          <input type="checkbox" value="House Washing" class="q-check w-5 h-5 accent-brand-coral"><span class="font-bold text-brand-navy">House Washing</span>
-        </label>
-
-        <label class="flex items-center gap-4 p-5 bg-white border-2 border-slate-100 rounded cursor-pointer hover:border-brand-coral transition shadow-sm">
-          <input type="checkbox" value="Roof Washing" class="q-check w-5 h-5 accent-brand-coral"><span class="font-bold text-brand-navy">Roof Washing</span>
-        </label>
-
-        <label class="flex items-center gap-4 p-5 bg-white border-2 border-slate-100 rounded cursor-pointer hover:border-brand-coral transition shadow-sm">
-          <input type="checkbox" value="Concrete Cleaning" class="q-check w-5 h-5 accent-brand-coral"><span class="font-bold text-brand-navy">Concrete Cleaning</span>
-        </label>
-
-        <label class="flex items-center gap-4 p-5 bg-white border-2 border-slate-100 rounded cursor-pointer hover:border-brand-coral transition shadow-sm">
-          <input type="checkbox" value="Deck Staining" class="q-check w-5 h-5 accent-brand-coral"><span class="font-bold text-brand-navy">Deck Staining</span>
-        </label>
-
-        <label class="flex items-center gap-4 p-5 bg-white border-2 border-slate-100 rounded cursor-pointer hover:border-brand-coral transition shadow-sm">
-          <input type="checkbox" value="Commercial Building Cleaning" class="q-check w-5 h-5 accent-brand-coral"><span class="font-bold text-brand-navy">Commercial Building Cleaning</span>
-        </label>
-        <label class="flex items-center gap-4 p-5 bg-white border-2 border-slate-100 rounded cursor-pointer hover:border-brand-coral transition shadow-sm">
-          <input type="checkbox" value="Pressure Washing" class="q-check w-5 h-5 accent-brand-coral"><span class="font-bold text-brand-navy">Pressure Washing</span>
-        </label></div>
-        <div class="pt-6 border-t border-slate-100">
-          <div class="flex justify-between font-bold text-slate-600 mb-4"><label for="q-sqft">Approximate property size</label><span id="q-sqft-text" class="text-brand-coral">2,500 SQ FT</span></div>
-          <input type="range" id="q-sqft" name="squareFootage" min="500" max="10000" step="100" value="2500" aria-valuemin="500" aria-valuemax="10000" aria-valuenow="2500" oninput="this.setAttribute('aria-valuenow', this.value); document.getElementById('q-sqft-text').innerText = parseInt(this.value, 10).toLocaleString() + ' SQ FT'" class="w-full accent-brand-coral">
+        <div class="text-center mb-8"><h1 class="text-3xl font-display font-black text-brand-navy tracking-tight">What can we clean for you?</h1><p class="text-slate-500 mt-2">Select each service and enter its size for an instant ballpark estimate.</p></div>
+        <div id="q-error-1" class="hidden bg-red-50 text-red-600 border border-red-200 text-sm font-bold p-4 rounded text-center" role="alert"></div>
+        <div class="grid sm:grid-cols-2 gap-4 items-start">
+          <div class="q-service bg-white border-2 border-slate-100 rounded shadow-sm">
+            <label class="flex items-center gap-4 p-5 cursor-pointer">
+              <input type="checkbox" value="House Washing" class="q-check w-5 h-5 accent-brand-coral">
+              <span class="font-bold text-brand-navy">House Washing</span>
+            </label>
+            <div class="q-sqft hidden">
+              <label for="q-sqft-house" class="q-sqft-label">Square feet</label>
+              <div class="q-stepper">
+                <button type="button" class="q-step" data-dir="-1" aria-label="Decrease House Washing square feet">&minus;</button>
+                <input type="number" id="q-sqft-house" class="q-sqft-input" data-unit="sqft" data-min="500" data-max="6000" data-step="100" inputmode="numeric" min="500" max="6000" step="1" placeholder="500–6000" autocomplete="off">
+                <button type="button" class="q-step" data-dir="1" aria-label="Increase House Washing square feet">+</button>
+              </div>
+              <p class="q-sqft-hint">500–6,000 sq ft</p>
+              <p class="q-sqft-error hidden" role="alert"></p>
+            </div>
+          </div>
+          <div class="q-service bg-white border-2 border-slate-100 rounded shadow-sm">
+            <label class="flex items-center gap-4 p-5 cursor-pointer">
+              <input type="checkbox" value="Roof Washing" class="q-check w-5 h-5 accent-brand-coral">
+              <span class="font-bold text-brand-navy">Roof Washing</span>
+            </label>
+            <div class="q-sqft hidden">
+              <label for="q-sqft-roof" class="q-sqft-label">Square feet</label>
+              <div class="q-stepper">
+                <button type="button" class="q-step" data-dir="-1" aria-label="Decrease Roof Washing square feet">&minus;</button>
+                <input type="number" id="q-sqft-roof" class="q-sqft-input" data-unit="sqft" data-min="500" data-max="6000" data-step="100" inputmode="numeric" min="500" max="6000" step="1" placeholder="500–6000" autocomplete="off">
+                <button type="button" class="q-step" data-dir="1" aria-label="Increase Roof Washing square feet">+</button>
+              </div>
+              <p class="q-sqft-hint">500–6,000 sq ft</p>
+              <p class="q-sqft-error hidden" role="alert"></p>
+            </div>
+          </div>
+          <div class="q-service bg-white border-2 border-slate-100 rounded shadow-sm">
+            <label class="flex items-center gap-4 p-5 cursor-pointer">
+              <input type="checkbox" value="Concrete Cleaning" class="q-check w-5 h-5 accent-brand-coral">
+              <span class="font-bold text-brand-navy">Concrete Cleaning</span>
+            </label>
+            <div class="q-sqft hidden">
+              <label for="q-sqft-concrete" class="q-sqft-label">Square feet</label>
+              <div class="q-stepper">
+                <button type="button" class="q-step" data-dir="-1" aria-label="Decrease Concrete Cleaning square feet">&minus;</button>
+                <input type="number" id="q-sqft-concrete" class="q-sqft-input" data-unit="sqft" data-min="500" data-max="6000" data-step="100" inputmode="numeric" min="500" max="6000" step="1" placeholder="500–6000" autocomplete="off">
+                <button type="button" class="q-step" data-dir="1" aria-label="Increase Concrete Cleaning square feet">+</button>
+              </div>
+              <p class="q-sqft-hint">500–6,000 sq ft</p>
+              <p class="q-sqft-error hidden" role="alert"></p>
+            </div>
+          </div>
+          <div class="q-service bg-white border-2 border-slate-100 rounded shadow-sm">
+            <label class="flex items-center gap-4 p-5 cursor-pointer">
+              <input type="checkbox" value="Deck Staining" class="q-check w-5 h-5 accent-brand-coral">
+              <span class="font-bold text-brand-navy">Deck Staining</span>
+            </label>
+            <div class="q-sqft hidden">
+              <label for="q-sqft-deck" class="q-sqft-label">Square feet</label>
+              <div class="q-stepper">
+                <button type="button" class="q-step" data-dir="-1" aria-label="Decrease Deck Staining square feet">&minus;</button>
+                <input type="number" id="q-sqft-deck" class="q-sqft-input" data-unit="sqft" data-min="500" data-max="6000" data-step="100" inputmode="numeric" min="500" max="6000" step="1" placeholder="500–6000" autocomplete="off">
+                <button type="button" class="q-step" data-dir="1" aria-label="Increase Deck Staining square feet">+</button>
+              </div>
+              <p class="q-sqft-hint">500–6,000 sq ft</p>
+              <p class="q-sqft-error hidden" role="alert"></p>
+            </div>
+          </div>
+          <div class="q-service bg-white border-2 border-slate-100 rounded shadow-sm">
+            <label class="flex items-center gap-4 p-5 cursor-pointer">
+              <input type="checkbox" value="Commercial Building Cleaning" class="q-check w-5 h-5 accent-brand-coral">
+              <span class="font-bold text-brand-navy">Commercial Building Cleaning</span>
+            </label>
+            <div class="q-sqft hidden">
+              <label for="q-sqft-commercial" class="q-sqft-label">Square feet</label>
+              <div class="q-stepper">
+                <button type="button" class="q-step" data-dir="-1" aria-label="Decrease Commercial Building Cleaning square feet">&minus;</button>
+                <input type="number" id="q-sqft-commercial" class="q-sqft-input" data-unit="sqft" data-min="500" data-max="6000" data-step="100" inputmode="numeric" min="500" max="6000" step="1" placeholder="500–6000" autocomplete="off">
+                <button type="button" class="q-step" data-dir="1" aria-label="Increase Commercial Building Cleaning square feet">+</button>
+              </div>
+              <p class="q-sqft-hint">500–6,000 sq ft</p>
+              <p class="q-sqft-error hidden" role="alert"></p>
+            </div>
+          </div>
+          <div class="q-service bg-white border-2 border-slate-100 rounded shadow-sm">
+            <label class="flex items-center gap-4 p-5 cursor-pointer">
+              <input type="checkbox" value="Pressure Washing" class="q-check w-5 h-5 accent-brand-coral">
+              <span class="font-bold text-brand-navy">Pressure Washing</span>
+            </label>
+            <div class="q-sqft hidden">
+              <label for="q-sqft-pressure" class="q-sqft-label">Square feet</label>
+              <div class="q-stepper">
+                <button type="button" class="q-step" data-dir="-1" aria-label="Decrease Pressure Washing square feet">&minus;</button>
+                <input type="number" id="q-sqft-pressure" class="q-sqft-input" data-unit="sqft" data-min="500" data-max="6000" data-step="100" inputmode="numeric" min="500" max="6000" step="1" placeholder="500–6000" autocomplete="off">
+                <button type="button" class="q-step" data-dir="1" aria-label="Increase Pressure Washing square feet">+</button>
+              </div>
+              <p class="q-sqft-hint">500–6,000 sq ft</p>
+              <p class="q-sqft-error hidden" role="alert"></p>
+            </div>
+          </div>
+          <div class="q-service bg-white border-2 border-slate-100 rounded shadow-sm">
+            <label class="flex items-center gap-4 p-5 cursor-pointer">
+              <input type="checkbox" value="Window Cleaning" class="q-check w-5 h-5 accent-brand-coral">
+              <span class="font-bold text-brand-navy">Window Cleaning</span>
+            </label>
+            <div class="q-sqft hidden">
+              <label for="q-windows" class="q-sqft-label">Windows</label>
+              <div class="q-stepper">
+                <button type="button" class="q-step" data-dir="-1" aria-label="Decrease Window Cleaning window count">&minus;</button>
+                <input type="number" id="q-windows" class="q-sqft-input" data-unit="windows" data-min="10" data-max="90" data-step="1" inputmode="numeric" min="10" max="90" step="1" placeholder="10–90" autocomplete="off">
+                <button type="button" class="q-step" data-dir="1" aria-label="Increase Window Cleaning window count">+</button>
+              </div>
+              <p id="q-windows-rate" class="q-sqft-hint">$5-$9 per window</p>
+              <p class="q-sqft-hint">10–90 windows</p>
+              <label class="q-screens flex items-center gap-3 mt-3 cursor-pointer">
+                <input type="checkbox" id="q-window-screens" class="q-screens-check w-5 h-5 accent-brand-coral">
+                <span class="text-sm font-bold text-brand-navy">Screens on windows?</span>
+              </label>
+              <p class="q-sqft-error hidden" role="alert"></p>
+            </div>
+          </div>
         </div>
         <button type="button" onclick="validateStep1()" class="w-full bg-brand-coral text-white font-black uppercase tracking-widest text-sm py-4 rounded hover:bg-brand-navy transition shadow-md">Next Step &rarr;</button>
       </div>
@@ -277,6 +371,19 @@
               <option value="Other">Other</option>
             </select>
           </div>
+          <fieldset class="q-referral">
+            <legend class="block text-sm font-bold text-brand-navy mb-2">Where did you find us? <span class="text-brand-coral">*</span></legend>
+            <div class="q-referral-options">
+              <button type="button" class="q-referral-btn" data-source="Nextdoor" aria-pressed="false">Nextdoor</button>
+              <button type="button" class="q-referral-btn" data-source="Facebook" aria-pressed="false">Facebook</button>
+              <button type="button" class="q-referral-btn" data-source="Google" aria-pressed="false">Google</button>
+              <button type="button" class="q-referral-btn" data-source="Referral" aria-pressed="false">Referral</button>
+              <button type="button" class="q-referral-btn" data-source="Instagram" aria-pressed="false">Instagram</button>
+            </div>
+            <label for="q-referral-text" class="block text-sm font-bold text-brand-navy mb-2 mt-4">Or write it in</label>
+            <input type="text" id="q-referral-text" maxlength="200" autocomplete="off" placeholder="A neighbor, a yard sign, something else" class="w-full bg-slate-50 border border-slate-200 rounded p-4 text-slate-800 focus:border-brand-coral focus:outline-none">
+            <p id="q-error-referral" class="hidden text-red-600 text-sm font-bold mt-2" role="alert">Please tell us where you found us.</p>
+          </fieldset>
         </div>
         <p class="text-xs text-slate-500 text-center leading-relaxed">By sending this request you agree to our <a href="/privacy" class="text-brand-blue font-semibold hover:underline">Privacy Policy</a> and <a href="/terms" class="text-brand-blue font-semibold hover:underline">Terms</a>.</p>
         <div class="flex gap-4 mt-4">
@@ -292,14 +399,28 @@
             <span class="text-xs font-bold uppercase text-slate-500 tracking-wider block mb-2">Services:</span>
             <div id="res-breakdown"></div>
           </div>
-          <div class="flex justify-between items-center pb-4 border-b border-slate-200"><span class="text-xs font-bold uppercase text-slate-500 tracking-wider">Property Size:</span><span id="res-sqft" class="font-semibold text-brand-navy text-right text-sm"></span></div>
-          <div class="flex justify-between items-center pt-2"><span class="text-xs font-bold uppercase text-brand-coral tracking-wider">Estimated range:</span><span id="res-price" class="text-3xl font-display font-black text-brand-navy"></span></div>
+          <div class="pb-4 border-b border-slate-200"><span class="text-xs font-bold uppercase text-slate-500 tracking-wider block mb-2">Size:</span><div id="res-sqft" class="q-size-summary font-semibold text-brand-navy text-sm"></div></div>
+          <div class="q-total pt-2">
+            <div class="q-total-row">
+              <span class="text-xs font-bold uppercase text-brand-coral tracking-wider">Estimated range:</span>
+              <span id="res-price" class="text-3xl font-display font-black text-brand-navy"></span>
+            </div>
+            <p class="q-fine-print">A $200 minimum applies to the job.</p>
+            <p class="q-fine-print">This is not a certified estimate.</p>
+          </div>
         </div>
         <p class="text-xs text-slate-500 max-w-md mx-auto">This is a ballpark range. Final pricing depends on the job, and the quote is free.</p>
         <p class="text-sm text-slate-600 leading-relaxed max-w-lg mx-auto">Thanks, <span id="res-name" class="font-bold text-slate-800"></span>! We'll follow up at <span id="res-email" class="font-bold text-slate-800"></span> to confirm final pricing and get you on the schedule.</p>
       </div>
     </div>
   </div>
+  <section class="max-w-3xl mx-auto px-4 w-full mt-8" aria-labelledby="custom-request-heading">
+    <div class="bg-white border border-slate-200 shadow-sm rounded-xl p-8 text-center">
+      <h2 id="custom-request-heading" class="text-xl font-display font-black text-brand-navy tracking-tight">Can't find the service you're looking for?</h2>
+      <p class="text-slate-600 mt-2 mb-6">Describe the job and we'll follow up with a price.</p>
+      <a href="/custom-request" class="btn-primary">Tell us how we can help</a>
+    </div>
+  </section>
 </main>
 
 

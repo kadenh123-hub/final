@@ -107,6 +107,9 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   setupServiceMaps();
+  setupQuoteForm();
+  setupReferral();
+  setupCustomRequest();
 });
 
 const SERVICE_CITIES = [
@@ -216,15 +219,328 @@ function currentPath() {
 function encodeFormData(data) {
   return Object.keys(data).map((k) => encodeURIComponent(k) + '=' + encodeURIComponent(data[k] == null ? '' : data[k])).join('&');
 }
-let selectedServices = [];
-let squareFootage = 2500;
+
+// Most rates are dollars per sq ft. Window Cleaning is dollars per window.
+// Unmatched service names use the house rate.
+// Round in integer hundredths so 0.35 * sqft lands on the decimal half-step.
+// Plain Math.round(sqft * 0.35) is $1 low wherever the true product is x.5,
+// because 0.35 is not exact in binary (650 sq ft is 227.5, which must be $228).
+const QUOTE_RATES = [
+  { match: 'House Washing', min: 0.15, max: 0.25 },
+  { match: 'Roof Washing', min: 0.20, max: 0.35 },
+  { match: 'Concrete Cleaning', min: 0.10, max: 0.17 },
+  { match: 'Deck Staining', min: 0.75, max: 1.25 },
+  { match: 'Commercial Building Cleaning', min: 0.10, max: 0.25 },
+  { match: 'Pressure Washing', min: 0.10, max: 0.20 },
+  // min/max is the base per-window rate. screensMin/screensMax applies when
+  // "Screens on windows?" is checked.
+  { match: 'Window Cleaning', min: 5, max: 9, screensMin: 7, screensMax: 11, unit: 'windows' },
+];
+const DEFAULT_QUOTE_RATE = { min: 0.15, max: 0.25 };
+const JOB_MINIMUM = 200;
+const SQFT_MIN = 500;
+const SQFT_MAX = 6000;
+const SQFT_STEP = 100;
+
+function roundRate(quantity, rate) {
+  const hundredths = Math.round(rate * 100);
+  return Math.round((quantity * hundredths) / 100);
+}
+
+function rateFor(name) {
+  return QUOTE_RATES.find((r) => name === r.match) || DEFAULT_QUOTE_RATE;
+}
+
+function priceLine(name, quantity, options) {
+  const rate = rateFor(name);
+  const screens = !!(options && options.screens && rate.screensMin != null);
+  const min = screens ? rate.screensMin : rate.min;
+  const max = screens ? rate.screensMax : rate.max;
+  return {
+    name,
+    quantity,
+    unit: rate.unit || 'sqft',
+    screens,
+    rateMin: min,
+    rateMax: max,
+    minPrice: roundRate(quantity, min),
+    maxPrice: roundRate(quantity, max),
+  };
+}
+
+function windowRateLabel(screens) {
+  const rate = rateFor('Window Cleaning');
+  const min = screens ? rate.screensMin : rate.min;
+  const max = screens ? rate.screensMax : rate.max;
+  return '$' + min + '-$' + max + ' per window';
+}
+
+function formatQuantity(line) {
+  const n = line.quantity.toLocaleString('en-US');
+  if (line.unit === 'windows') return n + (line.quantity === 1 ? ' window' : ' windows');
+  return n + ' sq ft';
+}
+
+function formatQuantityDetail(line) {
+  const quantity = formatQuantity(line);
+  if (line.unit !== 'windows') return quantity;
+  const screens = line.screens ? 'screens yes' : 'screens no';
+  return quantity + ' · $' + line.rateMin + '-$' + line.rateMax + ' per window · ' + screens;
+}
+
+function formatQuantitySummary(line) {
+  if (line.unit === 'windows') {
+    const noun = line.quantity === 1 ? ' window' : ' windows';
+    const screens = line.screens ? 'screens yes' : 'screens no';
+    return line.name + ': ' + line.quantity.toLocaleString('en-US') + noun + ', ' + screens;
+  }
+  return line.name + ': ' + line.quantity.toLocaleString('en-US') + ' SQ FT';
+}
+
+function formatQuantityField(line) {
+  if (line.unit === 'windows') {
+    return line.name + ': ' + line.quantity + ' windows, screens: ' + (line.screens ? 'Yes' : 'No');
+  }
+  return line.name + ': ' + line.quantity;
+}
+
+// Line prices stay raw. The $200 floor applies once, to the job total:
+// if the summed high end is under $200 the total is a flat $200;
+// otherwise the low end is raised to $200 when the raw sum is lower,
+// and the high end is left exactly where the rates put it.
+function priceJob(lines) {
+  const sumMin = lines.reduce((sum, line) => sum + line.minPrice, 0);
+  const sumMax = lines.reduce((sum, line) => sum + line.maxPrice, 0);
+  if (sumMax < JOB_MINIMUM) {
+    return { sumMin, sumMax, totalMin: JOB_MINIMUM, totalMax: JOB_MINIMUM, flat: true };
+  }
+  return { sumMin, sumMax, totalMin: Math.max(JOB_MINIMUM, sumMin), totalMax: sumMax, flat: false };
+}
+
+function formatDollars(amount) {
+  return '$' + amount.toLocaleString('en-US');
+}
+
+function formatRange(min, max) {
+  return formatDollars(min) + ' - ' + formatDollars(max);
+}
+
+function formatJobTotal(job) {
+  if (job.flat) return formatDollars(JOB_MINIMUM);
+  return formatRange(job.totalMin, job.totalMax);
+}
+
+function typedQuantity(input) {
+  if (input.validity && input.validity.badInput) return null;
+  const text = input.value.trim();
+  if (!/^\d+(\.\d+)?$/.test(text)) return null;
+  const n = Number(text);
+  if (!Number.isInteger(n)) return null;
+  return n;
+}
+
+function quantityBounds(input) {
+  const attr = (name) => (input.getAttribute ? input.getAttribute(name) : null);
+  const unit = attr('data-unit') || 'sqft';
+  const minAttr = attr('data-min');
+  const maxAttr = attr('data-max');
+  const stepAttr = attr('data-step');
+  const fallback = unit === 'windows'
+    ? { min: 10, max: 90, step: 1 }
+    : { min: SQFT_MIN, max: SQFT_MAX, step: SQFT_STEP };
+  return {
+    unit,
+    min: minAttr == null ? fallback.min : Number(minAttr),
+    max: maxAttr == null ? fallback.max : Number(maxAttr),
+    step: stepAttr == null ? fallback.step : Number(stepAttr),
+  };
+}
+
+function readQuantity(input) {
+  const bounds = quantityBounds(input);
+  if (input.validity && input.validity.badInput) return { error: 'Enter a whole number.' };
+  const text = input.value.trim();
+  if (text === '') {
+    return { error: bounds.unit === 'windows' ? 'Enter the number of windows.' : 'Enter the square feet for this service.' };
+  }
+  const n = typedQuantity(input);
+  if (n == null) return { error: 'Enter a whole number.' };
+  if (n < bounds.min || n > bounds.max) {
+    return { error: 'Enter between ' + bounds.min.toLocaleString('en-US') + ' and ' + bounds.max.toLocaleString('en-US') + '.' };
+  }
+  return { value: n, unit: bounds.unit };
+}
+
+function showSqftError(card, message) {
+  const err = card.querySelector('.q-sqft-error');
+  const input = card.querySelector('.q-sqft-input');
+  if (err) {
+    err.textContent = message;
+    err.classList.remove('hidden');
+  }
+  if (input) input.setAttribute('aria-invalid', 'true');
+}
+
+function clearSqftError(card) {
+  const err = card.querySelector('.q-sqft-error');
+  const input = card.querySelector('.q-sqft-input');
+  if (err) {
+    err.textContent = '';
+    err.classList.add('hidden');
+  }
+  if (input) input.removeAttribute('aria-invalid');
+}
+
+function collectServices() {
+  const checks = Array.from(document.querySelectorAll('.q-check:checked'));
+  const items = [];
+  let invalid = false;
+  let firstInvalid = null;
+  checks.forEach((check) => {
+    const card = check.closest('.q-service');
+    const input = card.querySelector('.q-sqft-input');
+    const result = readQuantity(input);
+    if (result.error) {
+      invalid = true;
+      if (!firstInvalid) firstInvalid = input;
+      showSqftError(card, result.error);
+    } else {
+      clearSqftError(card);
+      const screensEl = card.querySelector('.q-screens-check');
+      items.push({
+        name: check.value,
+        quantity: result.value,
+        screens: !!(screensEl && screensEl.checked),
+      });
+    }
+  });
+  return { items, invalid, empty: checks.length === 0, firstInvalid };
+}
+
+function setStep1Error(message) {
+  const banner = document.getElementById('q-error-1');
+  if (!banner) return;
+  if (!message) {
+    banner.textContent = '';
+    banner.classList.add('hidden');
+    return;
+  }
+  banner.textContent = message;
+  banner.classList.remove('hidden');
+}
+
+function syncServiceCard(check) {
+  const card = check.closest('.q-service');
+  if (!card) return;
+  const panel = card.querySelector('.q-sqft');
+  const on = check.checked;
+  card.classList.toggle('is-checked', on);
+  if (panel) {
+    panel.classList.toggle('hidden', !on);
+    panel.setAttribute('aria-hidden', on ? 'false' : 'true');
+  }
+  if (!on) clearSqftError(card);
+}
+
+function stepQuantity(input, dir) {
+  const bounds = quantityBounds(input);
+  const current = typedQuantity(input);
+  let next = current == null ? bounds.min : current + dir * bounds.step;
+  if (next < bounds.min) next = bounds.min;
+  if (next > bounds.max) next = bounds.max;
+  input.value = String(next);
+  const card = input.closest('.q-service');
+  if (card) clearSqftError(card);
+}
+
+function readReferral() {
+  const selected = document.querySelector('.q-referral-btn[aria-pressed="true"]');
+  const preset = selected ? selected.getAttribute('data-source') || '' : '';
+  const textEl = document.getElementById('q-referral-text');
+  const text = textEl ? textEl.value.trim() : '';
+  if (preset && text) return preset + ' — ' + text;
+  return preset || text;
+}
+
+function setupQuoteForm() {
+  if (!document.querySelector('.q-check')) return;
+  document.querySelectorAll('.q-check').forEach((check) => {
+    syncServiceCard(check);
+    check.addEventListener('change', () => {
+      syncServiceCard(check);
+      setStep1Error('');
+    });
+  });
+  document.querySelectorAll('.q-step').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const wrap = btn.closest('.q-stepper');
+      const input = wrap ? wrap.querySelector('.q-sqft-input') : null;
+      if (!input) return;
+      stepQuantity(input, Number(btn.getAttribute('data-dir')) || 1);
+    });
+  });
+  document.querySelectorAll('.q-sqft-input').forEach((input) => {
+    input.addEventListener('blur', () => {
+      const card = input.closest('.q-service');
+      const check = card ? card.querySelector('.q-check') : null;
+      if (!card || !check || !check.checked) return;
+      const result = readQuantity(input);
+      if (result.error) showSqftError(card, result.error);
+      else clearSqftError(card);
+    });
+    input.addEventListener('wheel', (event) => {
+      event.preventDefault();
+    }, { passive: false });
+  });
+  const screens = document.getElementById('q-window-screens');
+  if (screens) {
+    const syncRate = () => {
+      const label = document.getElementById('q-windows-rate');
+      if (label) label.textContent = windowRateLabel(screens.checked);
+    };
+    screens.addEventListener('change', syncRate);
+    syncRate();
+  }
+}
+
+function setupReferral() {
+  if (!document.querySelector('.q-referral-btn')) return;
+  document.querySelectorAll('.q-referral-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const wasOn = btn.getAttribute('aria-pressed') === 'true';
+      document.querySelectorAll('.q-referral-btn').forEach((other) => {
+        other.setAttribute('aria-pressed', 'false');
+        other.classList.remove('is-selected');
+      });
+      if (!wasOn) {
+        btn.setAttribute('aria-pressed', 'true');
+        btn.classList.add('is-selected');
+      }
+      const err = document.getElementById('q-error-referral');
+      if (err) err.classList.add('hidden');
+    });
+  });
+  const referralText = document.getElementById('q-referral-text');
+  if (referralText) {
+    referralText.addEventListener('input', () => {
+      const err = document.getElementById('q-error-referral');
+      if (err) err.classList.add('hidden');
+    });
+  }
+}
 
 function validateStep1() {
-  const checks = document.querySelectorAll('.q-check:checked');
-  if (checks.length === 0) { document.getElementById('q-error-1').classList.remove('hidden'); return; }
-  document.getElementById('q-error-1').classList.add('hidden');
-  selectedServices = Array.from(checks).map((c) => c.value);
-  squareFootage = parseInt(document.getElementById('q-sqft').value, 10);
+  const collected = collectServices();
+  if (collected.empty) {
+    setStep1Error('Please select at least one service.');
+    return;
+  }
+  if (collected.invalid) {
+    setStep1Error('Enter a size for each selected service.');
+    if (collected.firstInvalid) collected.firstInvalid.focus();
+    return;
+  }
+  setStep1Error('');
   goToQuoteStep(2);
 }
 
@@ -244,37 +560,29 @@ async function submitQuote() {
   const c = cityEl.value;
   const submitError = document.getElementById('q-error-submit');
   if (submitError) submitError.classList.add('hidden');
-  if (!n || !e || !p || !c || !e.includes('@')) {
-    document.getElementById('q-error-2').classList.remove('hidden');
+  const contactOk = Boolean(n && e && p && c && e.includes('@'));
+  const referral = readReferral();
+  const referralError = document.getElementById('q-error-referral');
+  document.getElementById('q-error-2').classList.toggle('hidden', contactOk);
+  if (referralError) referralError.classList.toggle('hidden', Boolean(referral));
+  if (!contactOk || !referral) return;
+
+  const collected = collectServices();
+  if (collected.empty || collected.invalid) {
+    if (collected.empty) setStep1Error('Please select at least one service.');
+    else setStep1Error('Enter a size for each selected service.');
+    goToQuoteStep(1);
+    if (collected.firstInvalid) collected.firstInvalid.focus();
     return;
   }
-  document.getElementById('q-error-2').classList.add('hidden');
 
-  // Each range is about half as wide as before, centered on the same midpoint.
-  const rateTable = [
-    { match: 'House Washing', min: 0.193, max: 0.298 },
-    { match: 'Roof Washing', min: 0.263, max: 0.388 },
-    { match: 'Concrete Cleaning', min: 0.178, max: 0.293 },
-    { match: 'Deck Staining', min: 0.235, max: 0.345 },
-    { match: 'Commercial Building Cleaning', min: 0.313, max: 0.438 },
-    { match: 'Pressure Washing', min: 0.208, max: 0.323 },
-  ];
-  const defaultRate = { min: 0.193, max: 0.298 };
-
-  const serviceBreakdown = selectedServices.map((s) => {
-    const rate = rateTable.find((r) => s === r.match) || defaultRate;
-    const minPrice = Math.max(199, Math.round(squareFootage * rate.min));
-    // The old max floor was a flat $249 (the $199 floor plus $50). Tie it to the
-    // min instead so a small job still shows a range and the max cannot fall
-    // to or below the min when the floor is what sets the price.
-    const maxPrice = Math.max(minPrice + 50, Math.round(squareFootage * rate.max));
-    return { name: s, minPrice, maxPrice };
-  });
-
-  const totalMin = serviceBreakdown.reduce((sum, s) => sum + s.minPrice, 0);
-  const totalMax = serviceBreakdown.reduce((sum, s) => sum + s.maxPrice, 0);
-  const estimatedPriceRange = `$${totalMin.toLocaleString()} - $${totalMax.toLocaleString()}`;
-  const priceBreakdown = serviceBreakdown.map((s) => `${s.name}: $${s.minPrice.toLocaleString()} - $${s.maxPrice.toLocaleString()}`).join(' | ');
+  const serviceBreakdown = collected.items.map((item) => priceLine(item.name, item.quantity, { screens: item.screens }));
+  const job = priceJob(serviceBreakdown);
+  const estimatedPriceRange = formatJobTotal(job);
+  const priceBreakdown = serviceBreakdown.map((s) => `${s.name} (${formatQuantityDetail(s)}): ${formatRange(s.minPrice, s.maxPrice)}`).join(' | ');
+  const squareFootage = serviceBreakdown.map((s) => formatQuantityField(s)).join('; ');
+  const windowLine = serviceBreakdown.find((s) => s.unit === 'windows');
+  const windowScreens = windowLine ? (windowLine.screens ? 'Yes' : 'No') : 'N/A';
   const bot = document.querySelector('form[name="quote-request"] input[name="bot-field"]');
   const leadPayload = {
     "form-name": "quote-request",
@@ -283,8 +591,10 @@ async function submitQuote() {
     email: e,
     phone: p,
     city: c,
-    services: selectedServices.join(', '),
-    squareFootage: String(squareFootage),
+    referralSource: referral,
+    services: serviceBreakdown.map((s) => s.name).join(', '),
+    squareFootage,
+    windowScreens,
     estimatedPriceRange,
     priceBreakdown,
     source: "Website Instant Quote Funnel",
@@ -313,11 +623,11 @@ async function submitQuote() {
   btn.innerHTML = origText;
   const breakdownEl = document.getElementById('res-breakdown');
   breakdownEl.innerHTML = serviceBreakdown.map((s) => `
-    <div class="flex justify-between items-center py-2 border-b border-slate-100 last:border-0">
-      <span class="text-sm font-semibold text-slate-700">${s.name}</span>
-      <span class="text-sm font-bold text-brand-navy">$${s.minPrice.toLocaleString()} - $${s.maxPrice.toLocaleString()}</span>
+    <div class="q-line py-2 border-b border-slate-100">
+      <span class="text-sm font-semibold text-slate-700">${s.name}<span class="block text-xs font-semibold text-slate-500">${formatQuantityDetail(s)}</span></span>
+      <span class="q-line-price text-sm font-bold text-brand-navy">${formatRange(s.minPrice, s.maxPrice)}</span>
     </div>`).join('');
-  document.getElementById('res-sqft').innerText = `${squareFootage.toLocaleString()} SQ FT`;
+  document.getElementById('res-sqft').innerText = serviceBreakdown.map((s) => formatQuantitySummary(s)).join('\n');
   document.getElementById('res-price').innerText = estimatedPriceRange;
   document.getElementById('res-name').innerText = n.split(' ')[0];
   document.getElementById('res-email').innerText = e;
@@ -335,5 +645,85 @@ function goToQuoteStep(step) {
     else if (i === step) { tab.className = 'text-brand-coral flex flex-col items-center gap-1'; circle.className = 'w-8 h-8 rounded-full bg-brand-coral text-white flex items-center justify-center font-bold'; circle.innerHTML = String(i); }
     else { tab.className = 'text-slate-400 flex flex-col items-center gap-1'; circle.className = 'w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center font-bold'; circle.innerHTML = String(i); }
   });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function setupCustomRequest() {
+  const root = document.getElementById('custom-request');
+  if (!root) return;
+  const hide = (id) => {
+    const err = document.getElementById(id);
+    if (err) err.classList.add('hidden');
+  };
+  ['c-name', 'c-phone', 'c-email', 'c-city'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('input', () => hide('c-error-contact'));
+    el.addEventListener('change', () => hide('c-error-contact'));
+  });
+  const description = document.getElementById('c-description');
+  if (description) description.addEventListener('input', () => hide('c-error-description'));
+}
+
+async function submitCustomRequest() {
+  const nameEl = document.getElementById('c-name');
+  const emailEl = document.getElementById('c-email');
+  const phoneEl = document.getElementById('c-phone');
+  const cityEl = document.getElementById('c-city');
+  const descriptionEl = document.getElementById('c-description');
+  const n = nameEl.value.trim();
+  const e = emailEl.value.trim();
+  const p = phoneEl.value.trim();
+  const c = cityEl.value;
+  const description = descriptionEl.value.trim();
+  const submitError = document.getElementById('c-error-submit');
+  if (submitError) submitError.classList.add('hidden');
+  const contactOk = Boolean(n && e && p && c && e.includes('@'));
+  const referral = readReferral();
+  const descriptionOk = description.length > 0;
+  document.getElementById('c-error-contact').classList.toggle('hidden', contactOk);
+  const referralError = document.getElementById('q-error-referral');
+  if (referralError) referralError.classList.toggle('hidden', Boolean(referral));
+  document.getElementById('c-error-description').classList.toggle('hidden', descriptionOk);
+  if (!contactOk || !referral || !descriptionOk) return;
+
+  const bot = document.querySelector('form[name="custom-request"] input[name="bot-field"]');
+  const payload = {
+    "form-name": "custom-request",
+    "bot-field": bot ? bot.value : "",
+    fullName: n,
+    email: e,
+    phone: p,
+    city: c,
+    referralSource: referral,
+    description,
+    source: "Website Custom Request",
+  };
+
+  const btn = document.getElementById('c-submit');
+  const origText = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<span>Sending your request...</span>';
+  try {
+    const response = await fetch('/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: encodeFormData(payload),
+    });
+    if (!response.ok) throw new Error('Form submission failed (' + response.status + ')');
+  } catch (err) {
+    console.warn('Lead capture: the custom request could not be submitted.', err);
+    if (submitError) submitError.classList.remove('hidden');
+    btn.disabled = false;
+    btn.innerHTML = origText;
+    return;
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = origText;
+  document.getElementById('c-form').classList.add('hidden');
+  document.getElementById('c-success').classList.remove('hidden');
+  document.getElementById('c-res-name').innerText = n.split(' ')[0];
+  document.getElementById('c-res-email').innerText = e;
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
