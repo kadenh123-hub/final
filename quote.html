@@ -222,7 +222,7 @@
               <label for="q-sqft-house" class="q-sqft-label">Square feet</label>
               <div class="q-stepper">
                 <button type="button" class="q-step" data-dir="-1" aria-label="Decrease House Washing square feet">&minus;</button>
-                <input type="number" id="q-sqft-house" class="q-sqft-input" inputmode="numeric" min="500" max="6000" step="1" placeholder="500–6000" autocomplete="off">
+                <input type="number" id="q-sqft-house" class="q-sqft-input" data-unit="sqft" data-min="500" data-max="6000" data-step="100" inputmode="numeric" min="500" max="6000" step="1" placeholder="500–6000" autocomplete="off">
                 <button type="button" class="q-step" data-dir="1" aria-label="Increase House Washing square feet">+</button>
               </div>
               <p class="q-sqft-hint">500–6,000 sq ft</p>
@@ -238,7 +238,7 @@
               <label for="q-sqft-roof" class="q-sqft-label">Square feet</label>
               <div class="q-stepper">
                 <button type="button" class="q-step" data-dir="-1" aria-label="Decrease Roof Washing square feet">&minus;</button>
-                <input type="number" id="q-sqft-roof" class="q-sqft-input" inputmode="numeric" min="500" max="6000" step="1" placeholder="500–6000" autocomplete="off">
+                <input type="number" id="q-sqft-roof" class="q-sqft-input" data-unit="sqft" data-min="500" data-max="6000" data-step="100" inputmode="numeric" min="500" max="6000" step="1" placeholder="500–6000" autocomplete="off">
                 <button type="button" class="q-step" data-dir="1" aria-label="Increase Roof Washing square feet">+</button>
               </div>
               <p class="q-sqft-hint">500–6,000 sq ft</p>
@@ -254,7 +254,7 @@
               <label for="q-sqft-concrete" class="q-sqft-label">Square feet</label>
               <div class="q-stepper">
                 <button type="button" class="q-step" data-dir="-1" aria-label="Decrease Concrete Cleaning square feet">&minus;</button>
-                <input type="number" id="q-sqft-concrete" class="q-sqft-input" inputmode="numeric" min="500" max="6000" step="1" placeholder="500–6000" autocomplete="off">
+                <input type="number" id="q-sqft-concrete" class="q-sqft-input" data-unit="sqft" data-min="500" data-max="6000" data-step="100" inputmode="numeric" min="500" max="6000" step="1" placeholder="500–6000" autocomplete="off">
                 <button type="button" class="q-step" data-dir="1" aria-label="Increase Concrete Cleaning square feet">+</button>
               </div>
               <p class="q-sqft-hint">500–6,000 sq ft</p>
@@ -270,7 +270,7 @@
               <label for="q-sqft-deck" class="q-sqft-label">Square feet</label>
               <div class="q-stepper">
                 <button type="button" class="q-step" data-dir="-1" aria-label="Decrease Deck Staining square feet">&minus;</button>
-                <input type="number" id="q-sqft-deck" class="q-sqft-input" inputmode="numeric" min="500" max="6000" step="1" placeholder="500–6000" autocomplete="off">
+                <input type="number" id="q-sqft-deck" class="q-sqft-input" data-unit="sqft" data-min="500" data-max="6000" data-step="100" inputmode="numeric" min="500" max="6000" step="1" placeholder="500–6000" autocomplete="off">
                 <button type="button" class="q-step" data-dir="1" aria-label="Increase Deck Staining square feet">+</button>
               </div>
               <p class="q-sqft-hint">500–6,000 sq ft</p>
@@ -286,7 +286,7 @@
               <label for="q-sqft-commercial" class="q-sqft-label">Square feet</label>
               <div class="q-stepper">
                 <button type="button" class="q-step" data-dir="-1" aria-label="Decrease Commercial Building Cleaning square feet">&minus;</button>
-                <input type="number" id="q-sqft-commercial" class="q-sqft-input" inputmode="numeric" min="500" max="6000" step="1" placeholder="500–6000" autocomplete="off">
+                <input type="number" id="q-sqft-commercial" class="q-sqft-input" data-unit="sqft" data-min="500" data-max="6000" data-step="100" inputmode="numeric" min="500" max="6000" step="1" placeholder="500–6000" autocomplete="off">
                 <button type="button" class="q-step" data-dir="1" aria-label="Increase Commercial Building Cleaning square feet">+</button>
               </div>
               <p class="q-sqft-hint">500–6,000 sq ft</p>
@@ -302,10 +302,27 @@
               <label for="q-sqft-pressure" class="q-sqft-label">Square feet</label>
               <div class="q-stepper">
                 <button type="button" class="q-step" data-dir="-1" aria-label="Decrease Pressure Washing square feet">&minus;</button>
-                <input type="number" id="q-sqft-pressure" class="q-sqft-input" inputmode="numeric" min="500" max="6000" step="1" placeholder="500–6000" autocomplete="off">
+                <input type="number" id="q-sqft-pressure" class="q-sqft-input" data-unit="sqft" data-min="500" data-max="6000" data-step="100" inputmode="numeric" min="500" max="6000" step="1" placeholder="500–6000" autocomplete="off">
                 <button type="button" class="q-step" data-dir="1" aria-label="Increase Pressure Washing square feet">+</button>
               </div>
               <p class="q-sqft-hint">500–6,000 sq ft</p>
+              <p class="q-sqft-error hidden" role="alert"></p>
+            </div>
+          </div>
+          <div class="q-service bg-white border-2 border-slate-100 rounded shadow-sm">
+            <label class="flex items-center gap-4 p-5 cursor-pointer">
+              <input type="checkbox" value="Window Cleaning" class="q-check w-5 h-5 accent-brand-coral">
+              <span class="font-bold text-brand-navy">Window Cleaning</span>
+            </label>
+            <div class="q-sqft hidden">
+              <label for="q-windows" class="q-sqft-label">Windows</label>
+              <div class="q-stepper">
+                <button type="button" class="q-step" data-dir="-1" aria-label="Decrease Window Cleaning window count">&minus;</button>
+                <input type="number" id="q-windows" class="q-sqft-input" data-unit="windows" data-min="10" data-max="90" data-step="1" inputmode="numeric" min="10" max="90" step="1" placeholder="10–90" autocomplete="off">
+                <button type="button" class="q-step" data-dir="1" aria-label="Increase Window Cleaning window count">+</button>
+              </div>
+              <p class="q-sqft-hint">$4-$9 per window</p>
+              <p class="q-sqft-hint">10–90 windows</p>
               <p class="q-sqft-error hidden" role="alert"></p>
             </div>
           </div>
@@ -377,7 +394,7 @@
             <span class="text-xs font-bold uppercase text-slate-500 tracking-wider block mb-2">Services:</span>
             <div id="res-breakdown"></div>
           </div>
-          <div class="pb-4 border-b border-slate-200"><span class="text-xs font-bold uppercase text-slate-500 tracking-wider block mb-2">Property size:</span><div id="res-sqft" class="q-size-summary font-semibold text-brand-navy text-sm"></div></div>
+          <div class="pb-4 border-b border-slate-200"><span class="text-xs font-bold uppercase text-slate-500 tracking-wider block mb-2">Size:</span><div id="res-sqft" class="q-size-summary font-semibold text-brand-navy text-sm"></div></div>
           <div class="q-total pt-2">
             <div class="q-total-row">
               <span class="text-xs font-bold uppercase text-brand-coral tracking-wider">Estimated range:</span>
@@ -392,6 +409,13 @@
       </div>
     </div>
   </div>
+  <section class="max-w-3xl mx-auto px-4 w-full mt-8" aria-labelledby="custom-request-heading">
+    <div class="bg-white border border-slate-200 shadow-sm rounded-xl p-8 text-center">
+      <h2 id="custom-request-heading" class="text-xl font-display font-black text-brand-navy tracking-tight">Can't find the service you're looking for?</h2>
+      <p class="text-slate-600 mt-2 mb-6">Describe the job and we'll follow up with a price.</p>
+      <a href="/custom-request" class="btn-primary">Tell us how we can help</a>
+    </div>
+  </section>
 </main>
 
 

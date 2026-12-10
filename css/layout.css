@@ -330,3 +330,7 @@ img.media-cover,
   line-height: 1.4;
   color: #94a3b8;
 }
+textarea.q-text {
+  min-height: 8rem;
+  resize: vertical;
+}

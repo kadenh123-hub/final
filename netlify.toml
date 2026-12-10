@@ -222,6 +222,22 @@
   status = 200
 
 [[redirects]]
+  from = "/custom-request.html"
+  to = "/custom-request"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/custom-request/"
+  to = "/custom-request"
+  status = 301
+
+[[redirects]]
+  from = "/custom-request"
+  to = "/custom-request.html"
+  status = 200
+
+[[redirects]]
   from = "/privacy.html"
   to = "/privacy"
   status = 301
