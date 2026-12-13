@@ -446,3 +446,18 @@ textarea.q-text {
   min-height: 8rem;
   resize: vertical;
 }
+
+/* Service-page estimate buttons. The labels are long, so they stack until there is room. */
+.service-ctas {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+@media (min-width: 1100px) {
+  .service-ctas {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+}

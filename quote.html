@@ -29,55 +29,89 @@
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "HomeAndConstructionBusiness",
-  "name": "Under Pressure",
-  "url": "https://therealpressure.com/",
-  "telephone": "+1-4042163444",
-  "email": "Kadenhus@gmail.com",
-  "address": {
-    "@type": "PostalAddress",
-    "addressLocality": "Sandy Springs",
-    "addressRegion": "GA",
-    "addressCountry": "US"
-  },
-  "areaServed": [
-    "Atlanta, GA",
-    "Sandy Springs, GA",
-    "Alpharetta, GA",
-    "Marietta, GA",
-    "Roswell, GA",
-    "Johns Creek, GA",
-    "Milton, GA",
-    "Woodstock, GA",
-    "Canton, GA",
-    "Smyrna, GA",
-    "Brookhaven, GA",
-    "Vinings, GA",
-    "Dunwoody, GA"
-  ],
-  "sameAs": [
-    "https://www.facebook.com/UnderPressureATL/",
-    "https://www.instagram.com/realunderpressurellc",
-    "https://www.tiktok.com/@therealunderpressure",
-    "https://www.yelp.com/biz/the-real-under-pressure-atlanta-2",
-    "https://nextdoor.com/pages/kaden-husney-atlanta-ga/"
-  ],
-  "openingHoursSpecification": [
+  "@graph": [
     {
-      "@type": "OpeningHoursSpecification",
-      "dayOfWeek": [
-        "Monday",
-        "Tuesday",
-        "Wednesday",
-        "Thursday",
-        "Friday",
-        "Saturday"
+      "@type": [
+        "HomeAndConstructionBusiness",
+        "Organization"
       ],
-      "opens": "08:00",
-      "closes": "18:00"
+      "@id": "https://therealpressure.com/#business",
+      "name": "Under Pressure",
+      "legalName": "The Real Under Pressure LLC",
+      "url": "https://therealpressure.com/",
+      "image": "https://therealpressure.com/images/logo.png",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://therealpressure.com/images/logo.png"
+      },
+      "telephone": "+1-404-216-3444",
+      "email": "Kadenhus@gmail.com",
+      "description": "Under Pressure is the public name of The Real Under Pressure LLC, a licensed and insured residential and commercial exterior cleaning company serving Sandy Springs and Metro Atlanta, Georgia. Services include pressure washing, power washing, soft washing, house washing, roof washing, concrete and driveway cleaning, deck cleaning and staining, commercial exterior cleaning, and exterior window cleaning.",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Sandy Springs",
+        "addressRegion": "GA",
+        "addressCountry": "US"
+      },
+      "areaServed": [
+        "Metro Atlanta, GA",
+        "Atlanta, GA",
+        "Sandy Springs, GA",
+        "Alpharetta, GA",
+        "Marietta, GA",
+        "Roswell, GA",
+        "Johns Creek, GA",
+        "Milton, GA",
+        "Woodstock, GA",
+        "Canton, GA",
+        "Smyrna, GA",
+        "Brookhaven, GA",
+        "Vinings, GA",
+        "Dunwoody, GA"
+      ],
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "telephone": "+1-404-216-3444",
+        "email": "Kadenhus@gmail.com",
+        "contactType": "customer service",
+        "areaServed": "Metro Atlanta, GA",
+        "availableLanguage": "English"
+      },
+      "openingHoursSpecification": [
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday",
+            "Sunday"
+          ],
+          "opens": "08:00",
+          "closes": "18:00"
+        }
+      ],
+      "sameAs": [
+        "https://www.facebook.com/UnderPressureATL/",
+        "https://www.instagram.com/realunderpressurellc",
+        "https://www.tiktok.com/@therealunderpressure",
+        "https://www.yelp.com/biz/the-real-under-pressure-atlanta-2",
+        "https://nextdoor.com/pages/kaden-husney-atlanta-ga/"
+      ],
+      "priceRange": "$$"
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://therealpressure.com/#website",
+      "url": "https://therealpressure.com/",
+      "name": "Under Pressure",
+      "publisher": {
+        "@id": "https://therealpressure.com/#business"
+      }
     }
-  ],
-  "priceRange": "$$"
+  ]
 }
 </script>
 </head>
@@ -88,7 +122,7 @@
     <div class="flex items-center gap-3 text-center sm:text-left">
       <a href="https://www.google.com/search?q=The%20Real%20Under%20Pressure&stick=H4sIAAAAAAAAAONgU1I1qDBLTUsytTBOTE5MSU02NzG3MqhITLEwNE1MM7YwMjG1sLRIXMQqHpKRqhCUmpijEJqXklqkEFCUWlxcWpQKAA5cgAFDAAAA#mpd=~18331988472432314647/customers/reviews" target="_blank" rel="noopener" class="hover:text-white">&#9733; 5.0 rated on Google</a>
       <span class="hidden sm:inline text-slate-500">|</span>
-      <span class="hidden md:inline">Mon-Sat 8am-6pm</span>
+      <span class="hidden md:inline">Mon-Sun 8am-6pm</span>
       <span class="hidden sm:inline text-slate-500">|</span>
       <span class="text-brand-sky font-bold">Serving Metro Atlanta Since Day One</span>
     </div>
@@ -123,9 +157,10 @@
           <a href="/services/" class="p-3 hover:bg-slate-50 hover:text-brand-coral rounded transition text-sm font-black text-brand-navy border-b border-slate-100 mb-1">All Services</a>
           <a href="/services/house-washing" class="p-3 hover:bg-slate-50 hover:text-brand-coral rounded transition text-sm font-semibold text-slate-700">House Washing</a>
           <a href="/services/roof-washing" class="p-3 hover:bg-slate-50 hover:text-brand-coral rounded transition text-sm font-semibold text-slate-700">Roof Washing</a>
-          <a href="/services/concrete-cleaning" class="p-3 hover:bg-slate-50 hover:text-brand-coral rounded transition text-sm font-semibold text-slate-700">Concrete Cleaning</a>
-          <a href="/services/deck-staining" class="p-3 hover:bg-slate-50 hover:text-brand-coral rounded transition text-sm font-semibold text-slate-700">Deck Staining</a>
-          <a href="/services/commercial-building-cleaning" class="p-3 hover:bg-slate-50 hover:text-brand-coral rounded transition text-sm font-semibold text-slate-700">Commercial Building Cleaning</a>
+          <a href="/services/concrete-cleaning" class="p-3 hover:bg-slate-50 hover:text-brand-coral rounded transition text-sm font-semibold text-slate-700">Concrete &amp; Driveway Cleaning</a>
+          <a href="/services/deck-staining" class="p-3 hover:bg-slate-50 hover:text-brand-coral rounded transition text-sm font-semibold text-slate-700">Deck Cleaning &amp; Staining</a>
+          <a href="/services/window-cleaning" class="p-3 hover:bg-slate-50 hover:text-brand-coral rounded transition text-sm font-semibold text-slate-700">Window Cleaning</a>
+          <a href="/services/commercial-building-cleaning" class="p-3 hover:bg-slate-50 hover:text-brand-coral rounded transition text-sm font-semibold text-slate-700">Commercial Pressure Washing</a>
           <a href="/services/pressure-washing" class="p-3 hover:bg-slate-50 hover:text-brand-coral rounded transition text-sm font-semibold text-slate-700">General Pressure Washing</a>
         </div>
       </div>
@@ -167,7 +202,7 @@
     <button data-accordion-toggle="mobile-services" class="w-full text-left py-2 flex justify-between items-center">Services <span>&#9662;</span></button>
     <div id="mobile-services" class="hidden pl-4 space-y-1 normal-case font-semibold text-slate-600">
       <a href="/services/" class="block py-1">All Services</a>
-      <a href="/services/house-washing" class="block py-1">House Washing</a><a href="/services/roof-washing" class="block py-1">Roof Washing</a><a href="/services/concrete-cleaning" class="block py-1">Concrete Cleaning</a><a href="/services/deck-staining" class="block py-1">Deck Staining</a><a href="/services/commercial-building-cleaning" class="block py-1">Commercial Building Cleaning</a><a href="/services/pressure-washing" class="block py-1">General Pressure Washing</a>
+      <a href="/services/house-washing" class="block py-1">House Washing</a><a href="/services/roof-washing" class="block py-1">Roof Washing</a><a href="/services/concrete-cleaning" class="block py-1">Concrete &amp; Driveway Cleaning</a><a href="/services/deck-staining" class="block py-1">Deck Cleaning &amp; Staining</a><a href="/services/window-cleaning" class="block py-1">Window Cleaning</a><a href="/services/commercial-building-cleaning" class="block py-1">Commercial Pressure Washing</a><a href="/services/pressure-washing" class="block py-1">General Pressure Washing</a>
     </div>
     <button data-accordion-toggle="mobile-areas" class="w-full text-left py-2 flex justify-between items-center">Service Areas <span>&#9662;</span></button>
     <div id="mobile-areas" class="hidden pl-4 grid grid-cols-2 gap-1 normal-case font-semibold text-slate-600">
@@ -211,7 +246,7 @@
         <div id="q-tab-3" class="text-slate-400 flex flex-col items-center gap-1"><span class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center">3</span>Quote</div>
       </div>
       <div id="q-step-1" class="space-y-8">
-        <div class="text-center mb-8"><h1 class="text-3xl font-display font-black text-brand-navy tracking-tight">What can we clean for you?</h1><p class="text-slate-500 mt-2">Select each service and enter its size for an instant ballpark estimate.</p></div>
+        <div class="text-center mb-8"><h1 class="text-3xl font-display font-black text-brand-navy tracking-tight">What can we clean for you?</h1><p class="text-slate-500 mt-2">Select each service and enter its size for an instant ballpark estimate.</p><p class="text-slate-500 mt-3">Under Pressure, The Real Under Pressure LLC. Open Monday through Sunday, 8:00 AM to 6:00 PM. <a href="tel:+14042163444" class="text-brand-blue font-semibold hover:underline">(404) 216-3444</a> · <a href="mailto:Kadenhus@gmail.com" class="text-brand-blue font-semibold hover:underline">Kadenhus@gmail.com</a> · Sandy Springs and Metro Atlanta.</p></div>
         <div id="q-error-1" class="hidden bg-red-50 text-red-600 border border-red-200 text-sm font-bold p-4 rounded text-center" role="alert"></div>
         <div class="grid sm:grid-cols-2 gap-4 items-start">
           <div class="q-service bg-white border-2 border-slate-100 rounded shadow-sm">
@@ -249,7 +284,7 @@
           <div class="q-service bg-white border-2 border-slate-100 rounded shadow-sm">
             <label class="flex items-center gap-4 p-5 cursor-pointer">
               <input type="checkbox" value="Concrete Cleaning" class="q-check w-5 h-5 accent-brand-coral">
-              <span class="font-bold text-brand-navy">Concrete Cleaning</span>
+              <span class="font-bold text-brand-navy">Concrete &amp; Driveway Cleaning</span>
             </label>
             <div class="q-sqft hidden">
               <label for="q-sqft-concrete" class="q-sqft-label">Square feet</label>
@@ -265,7 +300,7 @@
           <div class="q-service bg-white border-2 border-slate-100 rounded shadow-sm">
             <label class="flex items-center gap-4 p-5 cursor-pointer">
               <input type="checkbox" value="Deck Staining" class="q-check w-5 h-5 accent-brand-coral">
-              <span class="font-bold text-brand-navy">Deck Staining</span>
+              <span class="font-bold text-brand-navy">Deck Cleaning &amp; Staining</span>
             </label>
             <div class="q-sqft hidden">
               <label for="q-sqft-deck" class="q-sqft-label">Square feet</label>
@@ -281,7 +316,7 @@
           <div class="q-service bg-white border-2 border-slate-100 rounded shadow-sm">
             <label class="flex items-center gap-4 p-5 cursor-pointer">
               <input type="checkbox" value="Commercial Building Cleaning" class="q-check w-5 h-5 accent-brand-coral">
-              <span class="font-bold text-brand-navy">Commercial Building Cleaning</span>
+              <span class="font-bold text-brand-navy">Commercial Pressure Washing</span>
             </label>
             <div class="q-sqft hidden">
               <label for="q-sqft-commercial" class="q-sqft-label">Square feet</label>
@@ -313,7 +348,7 @@
           <div class="q-service bg-white border-2 border-slate-100 rounded shadow-sm">
             <label class="flex items-center gap-4 p-5 cursor-pointer">
               <input type="checkbox" value="Window Cleaning" class="q-check w-5 h-5 accent-brand-coral">
-              <span class="font-bold text-brand-navy">Window Cleaning</span>
+              <span class="font-bold text-brand-navy">Window Cleaning<span class="block text-xs font-semibold text-slate-500">Exterior only</span></span>
             </label>
             <div class="q-sqft hidden">
               <label for="q-windows" class="q-sqft-label">Windows</label>
@@ -428,9 +463,10 @@
   <div class="max-w-7xl mx-auto px-4 grid md:grid-cols-4 gap-8 text-sm">
     <div>
       <img src="/images/logo.png" alt="Under Pressure logo" class="h-12 w-auto mb-4 brightness-0 invert opacity-90">
-      <p class="text-slate-400 mb-4">Locally owned exterior cleaning, serving homeowners and businesses across Metro Atlanta since day one.</p>
+      <p class="text-slate-400 mb-4">Under Pressure is the public name of The Real Under Pressure LLC. Licensed and insured exterior cleaning for homes and businesses in Sandy Springs and Metro Atlanta, Georgia.</p>
       <a href="tel:+14042163444" class="text-brand-sky font-bold text-xl mb-2 block hover:text-white transition">(404) 216-3444</a>
-      <a href="mailto:Kadenhus@gmail.com" class="text-slate-400 text-sm mb-4 block hover:text-white transition">Kadenhus@gmail.com</a>
+      <a href="mailto:Kadenhus@gmail.com" class="text-slate-400 text-sm mb-1 block hover:text-white transition">Kadenhus@gmail.com</a>
+      <p class="text-slate-400 text-sm mb-4">Sandy Springs &amp; Metro Atlanta, Georgia</p>
       <div class="flex items-center gap-3">
     <a href="https://www.facebook.com/UnderPressureATL/" target="_blank" rel="noopener" class="w-8 h-8 rounded bg-slate-800 flex items-center justify-center hover:bg-brand-facebook transition text-white text-xs font-bold" aria-label="Facebook">f</a>
     <a href="https://www.instagram.com/realunderpressurellc" target="_blank" rel="noopener" class="w-8 h-8 rounded bg-slate-800 flex items-center justify-center hover:bg-brand-instagram transition text-white text-xs font-bold" aria-label="Instagram">IG</a>
@@ -441,9 +477,9 @@
     </div>
     <div>
       <h4 class="font-bold text-white uppercase tracking-wider mb-4 border-b border-slate-700 pb-2">Core Services</h4>
-      <ul class="space-y-3"><li><a href="/services/house-washing" class="hover:text-brand-coral transition">House Washing</a></li><li><a href="/services/roof-washing" class="hover:text-brand-coral transition">Roof Washing</a></li><li><a href="/services/concrete-cleaning" class="hover:text-brand-coral transition">Concrete Cleaning</a></li><li><a href="/services/deck-staining" class="hover:text-brand-coral transition">Deck Staining</a></li><li><a href="/services/commercial-building-cleaning" class="hover:text-brand-coral transition">Commercial Building Cleaning</a></li><li><a href="/services/pressure-washing" class="hover:text-brand-coral transition">General Pressure Washing</a></li></ul>
+      <ul class="space-y-3"><li><a href="/services/house-washing" class="hover:text-brand-coral transition">House Washing</a></li><li><a href="/services/roof-washing" class="hover:text-brand-coral transition">Roof Washing</a></li><li><a href="/services/concrete-cleaning" class="hover:text-brand-coral transition">Concrete &amp; Driveway Cleaning</a></li><li><a href="/services/deck-staining" class="hover:text-brand-coral transition">Deck Cleaning &amp; Staining</a></li><li><a href="/services/window-cleaning" class="hover:text-brand-coral transition">Window Cleaning</a></li><li><a href="/services/commercial-building-cleaning" class="hover:text-brand-coral transition">Commercial Pressure Washing</a></li><li><a href="/services/pressure-washing" class="hover:text-brand-coral transition">General Pressure Washing</a></li></ul>
       <h4 class="font-bold text-white uppercase tracking-wider mt-6 mb-3 border-b border-slate-700 pb-2">Hours</h4>
-      <p class="text-slate-400">Mon-Sat: 8:00am - 6:00pm<br>Sunday: Closed</p>
+      <p class="text-slate-400">Open 7 days<br>Mon-Sun: 8:00 AM - 6:00 PM</p>
     </div>
     <div class="md:col-span-2">
       <h4 class="font-bold text-white uppercase tracking-wider mb-4 border-b border-slate-700 pb-2">Metro Atlanta Service Areas</h4>
@@ -463,7 +499,7 @@
     </div>
   </div>
   <div class="max-w-7xl mx-auto px-4 border-t border-slate-700/50 mt-12 pt-8 text-center text-xs text-slate-500 font-bold uppercase tracking-widest">
-    <p>&copy; 2026 Under Pressure. All Rights Reserved. | <a href="/" class="hover:text-white underline">therealpressure.com</a></p>
+    <p>&copy; 2026 The Real Under Pressure LLC. All Rights Reserved. | <a href="/" class="hover:text-white underline">therealpressure.com</a></p>
     <p class="mt-3 normal-case tracking-normal"><a href="/privacy" class="hover:text-white underline">Privacy</a> <span aria-hidden="true">&middot;</span> <a href="/terms" class="hover:text-white underline">Terms</a></p>
   </div>
 </footer>
