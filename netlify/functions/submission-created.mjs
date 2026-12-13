@@ -47,10 +47,17 @@ function confirmationText(formName, data) {
   ];
   if (formName === "quote-request" || data.services) {
     lines.push("Services: " + (data.services || "Not specified"));
+    if (data.address) lines.push("Address: " + data.address);
     if (data.squareFootage) lines.push("Sizes: " + data.squareFootage);
     if (data.windowScreens) lines.push("Window screens: " + data.windowScreens);
+    if (data.notes) lines.push("Notes: " + data.notes);
+    if (data.projectPhotos) lines.push("Photos: " + data.projectPhotos);
     if (data.estimatedPriceRange) lines.push("Estimated range: " + data.estimatedPriceRange);
-    lines.push("A $200 minimum applies to calculator jobs. This is a ballpark, not a final price.");
+    if (data.estimatedPriceRange && data.estimatedPriceRange !== "Custom estimate") {
+      lines.push("A $200 minimum applies to the priced part of the job. This is a ballpark, not a final price.");
+    } else {
+      lines.push("No calculator range was attached. We will price this from the address and any photos.");
+    }
   }
   if (data.serviceRequested) lines.push("Service requested: " + data.serviceRequested);
   if (data.description) lines.push("Details: " + data.description);

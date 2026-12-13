@@ -484,6 +484,12 @@ function readReferral() {
 
 function setupQuoteForm() {
   if (!document.querySelector('.q-check')) return;
+  const preset = new URLSearchParams(window.location.search).get('property');
+  if (preset === 'commercial' || preset === 'residential') {
+    const value = preset === 'commercial' ? 'Commercial' : 'Residential';
+    const radio = document.querySelector('input[name="q-property"][value="' + value + '"]');
+    if (radio) radio.checked = true;
+  }
   document.querySelectorAll('.q-check').forEach((check) => {
     syncServiceCard(check);
     check.addEventListener('change', () => {
