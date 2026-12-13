@@ -621,6 +621,39 @@
   to = "/locations/dunwoody.html"
   status = 200
 
+
+[[redirects]]
+  from = "/locations/buckhead.html"
+  to = "/locations/buckhead"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/buckhead/"
+  to = "/locations/buckhead"
+  status = 301
+
+[[redirects]]
+  from = "/locations/buckhead"
+  to = "/locations/buckhead.html"
+  status = 200
+
+[[redirects]]
+  from = "/locations/peachtree-corners.html"
+  to = "/locations/peachtree-corners"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/peachtree-corners/"
+  to = "/locations/peachtree-corners"
+  status = 301
+
+[[redirects]]
+  from = "/locations/peachtree-corners"
+  to = "/locations/peachtree-corners.html"
+  status = 200
+
 # Missing paths. Existing files and earlier rules win; this is not forced.
 [[redirects]]
   from = "/*"

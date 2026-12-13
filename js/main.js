@@ -126,6 +126,8 @@ const SERVICE_CITIES = [
   { name: 'Brookhaven', lat: 33.8651, lng: -84.3366, href: '/locations/brookhaven' },
   { name: 'Smyrna', lat: 33.8839, lng: -84.5144, href: '/locations/smyrna' },
   { name: 'Vinings', lat: 33.8676, lng: -84.4649, href: '/locations/vinings' },
+  { name: 'Buckhead', lat: 33.8407, lng: -84.3806, href: '/locations/buckhead' },
+  { name: 'Peachtree Corners', lat: 33.9698, lng: -84.2216, href: '/locations/peachtree-corners' },
 ];
 
 function loadLeaflet() {
