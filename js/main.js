@@ -222,6 +222,18 @@ function encodeFormData(data) {
   return Object.keys(data).map((k) => encodeURIComponent(k) + '=' + encodeURIComponent(data[k] == null ? '' : data[k])).join('&');
 }
 
+async function postNetlifyForm(fields, files) {
+  const body = new FormData();
+  Object.keys(fields).forEach((key) => {
+    body.append(key, fields[key] == null ? '' : String(fields[key]));
+  });
+  if (files && files.length) {
+    Array.from(files).forEach((file) => body.append('projectPhotos', file, file.name));
+  }
+  const response = await fetch('/', { method: 'POST', body });
+  if (!response.ok) throw new Error('Form submission failed (' + response.status + ')');
+}
+
 // Most rates are dollars per sq ft. Window Cleaning is dollars per window.
 // Unmatched service names use the house rate.
 // Round in integer hundredths so 0.35 * sqft lands on the decimal half-step.
@@ -360,11 +372,12 @@ function quantityBounds(input) {
 
 function readQuantity(input) {
   const bounds = quantityBounds(input);
+  const card = input.closest ? input.closest('.q-service') : null;
+  const unsure = card ? card.querySelector('.q-unsure') : null;
+  if (unsure && unsure.checked) return { skip: true };
   if (input.validity && input.validity.badInput) return { error: 'Enter a whole number.' };
   const text = input.value.trim();
-  if (text === '') {
-    return { error: bounds.unit === 'windows' ? 'Enter the number of windows.' : 'Enter the square feet for this service.' };
-  }
+  if (text === '') return { skip: true };
   const n = typedQuantity(input);
   if (n == null) return { error: 'Enter a whole number.' };
   if (n < bounds.min || n > bounds.max) {
@@ -402,17 +415,22 @@ function collectServices() {
     const card = check.closest('.q-service');
     const input = card.querySelector('.q-sqft-input');
     const result = readQuantity(input);
-    if (result.error) {
+    const screensEl = card.querySelector('.q-screens-check');
+    const screens = !!(screensEl && screensEl.checked);
+    if (result.skip) {
+      clearSqftError(card);
+      items.push({ name: check.value, quantity: null, screens, unpriced: true });
+    } else if (result.error) {
       invalid = true;
       if (!firstInvalid) firstInvalid = input;
       showSqftError(card, result.error);
     } else {
       clearSqftError(card);
-      const screensEl = card.querySelector('.q-screens-check');
       items.push({
         name: check.value,
         quantity: result.value,
-        screens: !!(screensEl && screensEl.checked),
+        screens,
+        unpriced: false,
       });
     }
   });
@@ -483,6 +501,22 @@ function setupQuoteForm() {
       const input = wrap ? wrap.querySelector('.q-sqft-input') : null;
       if (!input) return;
       stepQuantity(input, Number(btn.getAttribute('data-dir')) || 1);
+    });
+  });
+  document.querySelectorAll('.q-sqft').forEach((panel) => {
+    if (panel.querySelector('.q-unsure')) return;
+    const label = document.createElement('label');
+    label.className = 'flex items-center gap-2 mt-3 cursor-pointer';
+    label.innerHTML = '<input type="checkbox" class="q-unsure w-4 h-4 accent-brand-coral"> <span class="text-sm font-semibold text-slate-600">I\'m not sure of the size</span>';
+    panel.appendChild(label);
+    const box = label.querySelector('input');
+    box.addEventListener('change', () => {
+      const card = panel.closest('.q-service');
+      if (box.checked) {
+        const input = panel.querySelector('.q-sqft-input');
+        if (input) input.value = '';
+        if (card) clearSqftError(card);
+      }
     });
   });
   document.querySelectorAll('.q-sqft-input').forEach((input) => {
@@ -573,9 +607,14 @@ async function submitQuote() {
   const e = emailEl.value.trim();
   const p = phoneEl.value.trim();
   const c = cityEl.value;
+  const addressEl = document.getElementById('q-address');
+  const notesEl = document.getElementById('q-notes');
+  const photoEl = document.getElementById('q-photos');
+  const address = addressEl ? addressEl.value.trim() : '';
+  const notes = notesEl ? notesEl.value.trim() : '';
   const submitError = document.getElementById('q-error-submit');
   if (submitError) submitError.classList.add('hidden');
-  const contactOk = Boolean(n && e && p && c && e.includes('@'));
+  const contactOk = Boolean(n && e && p && c && address && e.includes('@'));
   const referral = readReferral();
   const referralError = document.getElementById('q-error-referral');
   document.getElementById('q-error-2').classList.toggle('hidden', contactOk);
@@ -591,13 +630,16 @@ async function submitQuote() {
     return;
   }
 
-  const serviceBreakdown = collected.items.map((item) => priceLine(item.name, item.quantity, { screens: item.screens }));
-  const job = priceJob(serviceBreakdown);
-  const estimatedPriceRange = formatJobTotal(job);
-  const priceBreakdown = serviceBreakdown.map((s) => `${s.name} (${formatQuantityDetail(s)}): ${formatRange(s.minPrice, s.maxPrice)}`).join(' | ');
-  const squareFootage = serviceBreakdown.map((s) => formatQuantityField(s)).join('; ');
-  const windowLine = serviceBreakdown.find((s) => s.unit === 'windows');
-  const windowScreens = windowLine ? (windowLine.screens ? 'Yes' : 'No') : 'N/A';
+  const pricedItems = collected.items.filter((item) => !item.unpriced);
+  const unpricedItems = collected.items.filter((item) => item.unpriced);
+  const serviceBreakdown = pricedItems.map((item) => priceLine(item.name, item.quantity, { screens: item.screens }));
+  const hasPrices = serviceBreakdown.length > 0;
+  const job = hasPrices ? priceJob(serviceBreakdown) : null;
+  const estimatedPriceRange = hasPrices ? formatJobTotal(job) : 'Custom estimate';
+  const priceBreakdown = serviceBreakdown.map((s) => `${s.name} (${formatQuantityDetail(s)}): ${formatRange(s.minPrice, s.maxPrice)}`).concat(unpricedItems.map((item) => item.name + ': size not provided')).join(' | ');
+  const squareFootage = serviceBreakdown.map((s) => formatQuantityField(s)).concat(unpricedItems.map((item) => item.name + ': size not provided')).join('; ');
+  const windowItem = collected.items.find((item) => item.name === 'Window Cleaning');
+  const windowScreens = windowItem ? (windowItem.screens ? 'Yes' : 'No') : 'N/A';
   const propertyType = selectedProperty('q-property');
   const bot = document.querySelector('form[name="quote-request"] input[name="bot-field"]');
   const leadPayload = {
@@ -609,11 +651,13 @@ async function submitQuote() {
     city: c,
     propertyType,
     referralSource: referral,
-    services: serviceBreakdown.map((s) => s.name).join(', '),
+    services: collected.items.map((item) => item.name).join(', '),
     squareFootage,
     windowScreens,
     estimatedPriceRange,
     priceBreakdown,
+    address,
+    notes,
     source: "Website Instant Quote Funnel",
   };
 
@@ -622,12 +666,7 @@ async function submitQuote() {
   btn.disabled = true;
   btn.innerHTML = '<span>Sending your request...</span>';
   try {
-    const response = await fetch('/', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: encodeFormData(leadPayload),
-    });
-    if (!response.ok) throw new Error('Form submission failed (' + response.status + ')');
+    await postNetlifyForm(leadPayload, photoEl ? photoEl.files : null);
   } catch (err) {
     console.warn('Lead capture: the quote form could not be submitted.', err);
     showSubmitError();
@@ -639,15 +678,35 @@ async function submitQuote() {
   btn.disabled = false;
   btn.innerHTML = origText;
   const breakdownEl = document.getElementById('res-breakdown');
-  breakdownEl.innerHTML = serviceBreakdown.map((s) => `
+  const pricedHtml = serviceBreakdown.map((s) => `
     <div class="q-line py-2 border-b border-slate-100">
       <span class="text-sm font-semibold text-slate-700">${s.name}<span class="block text-xs font-semibold text-slate-500">${formatQuantityDetail(s)}</span></span>
       <span class="q-line-price text-sm font-bold text-brand-navy">${formatRange(s.minPrice, s.maxPrice)}</span>
     </div>`).join('');
-  document.getElementById('res-sqft').innerText = serviceBreakdown.map((s) => formatQuantitySummary(s)).join('\n');
+  const unpricedHtml = unpricedItems.map((item) => `
+    <div class="q-line py-2 border-b border-slate-100">
+      <span class="text-sm font-semibold text-slate-700">${item.name}<span class="block text-xs font-semibold text-slate-500">Size not provided</span></span>
+      <span class="q-line-price text-sm font-bold text-brand-navy">Custom</span>
+    </div>`).join('');
+  breakdownEl.innerHTML = pricedHtml + unpricedHtml;
+  document.getElementById('res-sqft').innerText = serviceBreakdown.map((s) => formatQuantitySummary(s)).concat(unpricedItems.map((item) => item.name + ': size not provided')).join('\n');
   document.getElementById('res-price').innerText = estimatedPriceRange;
+  const minimumEl = document.getElementById('res-minimum');
+  if (minimumEl) {
+    minimumEl.textContent = hasPrices
+      ? 'A $200 minimum applies to the priced part of the job.'
+      : 'No range yet. We will price this from the address and any photos.';
+  }
   document.getElementById('res-property').innerText = propertyType;
   document.getElementById('res-city').innerText = c;
+  document.getElementById('res-address').innerText = address;
+  const notesOut = document.getElementById('res-notes');
+  if (notesOut) notesOut.textContent = notes ? notes : '';
+  const photosOut = document.getElementById('res-photos');
+  if (photosOut) {
+    const count = photoEl && photoEl.files ? photoEl.files.length : 0;
+    photosOut.textContent = count ? count + (count === 1 ? ' photo attached.' : ' photos attached.') : '';
+  }
   document.getElementById('res-name').innerText = n.split(' ')[0];
   document.getElementById('res-email').innerText = e;
   if (window.UP_TRACKING && typeof window.UP_TRACKING.lead === 'function') {
@@ -736,12 +795,7 @@ async function submitCustomRequest() {
   btn.disabled = true;
   btn.innerHTML = '<span>Sending your request...</span>';
   try {
-    const response = await fetch('/', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: encodeFormData(payload),
-    });
-    if (!response.ok) throw new Error('Form submission failed (' + response.status + ')');
+    await postNetlifyForm(payload, null);
   } catch (err) {
     console.warn('Lead capture: the custom request could not be submitted.', err);
     if (submitError) submitError.classList.remove('hidden');
