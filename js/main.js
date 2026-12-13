@@ -471,6 +471,10 @@ function setupQuoteForm() {
     check.addEventListener('change', () => {
       syncServiceCard(check);
       setStep1Error('');
+      if (check.checked && check.value === 'Commercial Building Cleaning' && !document.querySelector('input[name="q-property"]:checked')) {
+        const commercial = document.querySelector('input[name="q-property"][value="Commercial"]');
+        if (commercial) commercial.checked = true;
+      }
     });
   });
   document.querySelectorAll('.q-step').forEach((btn) => {
@@ -531,7 +535,16 @@ function setupReferral() {
   }
 }
 
+function selectedProperty(name) {
+  const picked = document.querySelector('input[name="' + name + '"]:checked');
+  return picked ? picked.value : '';
+}
+
 function validateStep1() {
+  if (!selectedProperty('q-property')) {
+    setStep1Error('Choose residential or commercial.');
+    return;
+  }
   const collected = collectServices();
   if (collected.empty) {
     setStep1Error('Please select at least one service.');
@@ -585,6 +598,7 @@ async function submitQuote() {
   const squareFootage = serviceBreakdown.map((s) => formatQuantityField(s)).join('; ');
   const windowLine = serviceBreakdown.find((s) => s.unit === 'windows');
   const windowScreens = windowLine ? (windowLine.screens ? 'Yes' : 'No') : 'N/A';
+  const propertyType = selectedProperty('q-property');
   const bot = document.querySelector('form[name="quote-request"] input[name="bot-field"]');
   const leadPayload = {
     "form-name": "quote-request",
@@ -593,6 +607,7 @@ async function submitQuote() {
     email: e,
     phone: p,
     city: c,
+    propertyType,
     referralSource: referral,
     services: serviceBreakdown.map((s) => s.name).join(', '),
     squareFootage,
@@ -631,8 +646,17 @@ async function submitQuote() {
     </div>`).join('');
   document.getElementById('res-sqft').innerText = serviceBreakdown.map((s) => formatQuantitySummary(s)).join('\n');
   document.getElementById('res-price').innerText = estimatedPriceRange;
+  document.getElementById('res-property').innerText = propertyType;
+  document.getElementById('res-city').innerText = c;
   document.getElementById('res-name').innerText = n.split(' ')[0];
   document.getElementById('res-email').innerText = e;
+  if (window.UP_TRACKING && typeof window.UP_TRACKING.lead === 'function') {
+    window.UP_TRACKING.lead({
+      form_name: 'quote-request',
+      property_type: propertyType,
+      city: c,
+    });
+  }
   goToQuoteStep(3);
 }
 
@@ -673,14 +697,17 @@ async function submitCustomRequest() {
   const phoneEl = document.getElementById('c-phone');
   const cityEl = document.getElementById('c-city');
   const descriptionEl = document.getElementById('c-description');
+  const serviceEl = document.getElementById('c-service');
   const n = nameEl.value.trim();
   const e = emailEl.value.trim();
   const p = phoneEl.value.trim();
   const c = cityEl.value;
   const description = descriptionEl.value.trim();
+  const serviceRequested = serviceEl ? serviceEl.value.trim() : '';
+  const propertyType = selectedProperty('c-property');
   const submitError = document.getElementById('c-error-submit');
   if (submitError) submitError.classList.add('hidden');
-  const contactOk = Boolean(n && e && p && c && e.includes('@'));
+  const contactOk = Boolean(n && e && p && c && propertyType && serviceRequested && e.includes('@'));
   const referral = readReferral();
   const descriptionOk = description.length > 0;
   document.getElementById('c-error-contact').classList.toggle('hidden', contactOk);
@@ -697,6 +724,8 @@ async function submitCustomRequest() {
     email: e,
     phone: p,
     city: c,
+    propertyType,
+    serviceRequested,
     referralSource: referral,
     description,
     source: "Website Custom Request",
@@ -727,5 +756,16 @@ async function submitCustomRequest() {
   document.getElementById('c-success').classList.remove('hidden');
   document.getElementById('c-res-name').innerText = n.split(' ')[0];
   document.getElementById('c-res-email').innerText = e;
+  document.getElementById('c-res-property').innerText = propertyType;
+  document.getElementById('c-res-city').innerText = c;
+  document.getElementById('c-res-service').innerText = serviceRequested;
+  document.getElementById('c-res-description').innerText = description;
+  if (window.UP_TRACKING && typeof window.UP_TRACKING.lead === 'function') {
+    window.UP_TRACKING.lead({
+      form_name: 'custom-request',
+      property_type: propertyType,
+      city: c,
+    });
+  }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }

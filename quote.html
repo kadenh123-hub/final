@@ -229,6 +229,7 @@
     <input type="email" name="email">
     <input type="tel" name="phone">
     <input type="text" name="city">
+    <input type="text" name="propertyType">
     <input type="text" name="referralSource">
     <input type="text" name="services">
     <input type="text" name="squareFootage">
@@ -252,6 +253,19 @@
       <div id="q-step-1" class="space-y-8">
         <div class="text-center mb-8"><h1 class="text-3xl font-display font-black text-brand-navy tracking-tight">What can we clean for you?</h1><p class="text-slate-500 mt-2">Select each service and enter its size for an instant ballpark estimate.</p><p class="text-slate-500 mt-3">Under Pressure, The Real Under Pressure LLC. Open Monday through Sunday, 8:00 AM to 6:00 PM. <a href="tel:+14042163444" class="text-brand-blue font-semibold hover:underline">(404) 216-3444</a> · <a href="mailto:Kadenhus@gmail.com" class="text-brand-blue font-semibold hover:underline">Kadenhus@gmail.com</a> · Sandy Springs and Metro Atlanta.</p></div>
         <div id="q-error-1" class="hidden bg-red-50 text-red-600 border border-red-200 text-sm font-bold p-4 rounded text-center" role="alert"></div>
+        <fieldset>
+          <legend class="block text-sm font-bold text-brand-navy mb-2">Is this a home or a commercial property? <span class="text-brand-coral">*</span></legend>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <label class="flex items-center gap-3 p-4 border-2 border-slate-100 rounded cursor-pointer">
+              <input type="radio" name="q-property" value="Residential" class="w-5 h-5 accent-brand-coral">
+              <span class="font-bold text-brand-navy">Residential</span>
+            </label>
+            <label class="flex items-center gap-3 p-4 border-2 border-slate-100 rounded cursor-pointer">
+              <input type="radio" name="q-property" value="Commercial" class="w-5 h-5 accent-brand-coral">
+              <span class="font-bold text-brand-navy">Commercial</span>
+            </label>
+          </div>
+        </fieldset>
         <div class="grid sm:grid-cols-2 gap-4 items-start">
           <div class="q-service bg-white border-2 border-slate-100 rounded shadow-sm">
             <label class="flex items-center gap-4 p-5 cursor-pointer">
@@ -407,6 +421,8 @@
               <option value="Brookhaven">Brookhaven, GA</option>
               <option value="Vinings">Vinings, GA</option>
               <option value="Dunwoody">Dunwoody, GA</option>
+              <option value="Buckhead">Buckhead, Atlanta</option>
+              <option value="Peachtree Corners">Peachtree Corners, GA</option>
               <option value="Other">Other</option>
             </select>
           </div>
@@ -434,6 +450,11 @@
         <div class="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center text-4xl font-black mx-auto mb-2">&#10003;</div>
         <h2 class="text-3xl font-display font-black text-brand-navy tracking-tight">Here's your estimate</h2>
         <div class="bg-slate-50 p-6 border border-slate-200 rounded-lg max-w-md mx-auto text-left space-y-4">
+          <div class="pb-2 border-b border-slate-200">
+            <span class="text-xs font-bold uppercase text-slate-500 tracking-wider block mb-2">Property:</span>
+            <p id="res-property" class="font-semibold text-brand-navy text-sm"></p>
+            <p id="res-city" class="text-sm text-slate-600 mt-1"></p>
+          </div>
           <div class="pb-2 border-b border-slate-200">
             <span class="text-xs font-bold uppercase text-slate-500 tracking-wider block mb-2">Services:</span>
             <div id="res-breakdown"></div>
@@ -513,6 +534,7 @@
   <a href="tel:+14042163444" class="flex items-center justify-center gap-2 text-white font-black uppercase tracking-wide text-sm py-4">&#128222; Call Now For a Free Quote &mdash; (404) 216-3444</a>
 </div>
 
+<script src="/js/tracking.js"></script>
 <script src="/js/main.js"></script>
 </body>
 </html>

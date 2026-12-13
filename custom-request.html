@@ -229,6 +229,8 @@
     <input type="email" name="email">
     <input type="tel" name="phone">
     <input type="text" name="city">
+    <input type="text" name="propertyType">
+    <input type="text" name="serviceRequested">
     <input type="text" name="referralSource">
     <textarea name="description"></textarea>
     <input type="text" name="source">
@@ -246,6 +248,19 @@
         <div id="c-error-contact" class="hidden bg-red-50 text-red-600 border border-red-200 text-sm font-bold p-4 rounded text-center">Please complete all required fields.</div>
         <div id="c-error-submit" class="hidden bg-red-50 text-red-600 border border-red-200 text-sm font-bold p-4 rounded text-center" role="alert">We couldn't send your request. Your details are still here — please try again, or call <a href="tel:+14042163444" class="underline">(404) 216-3444</a>.</div>
         <div class="space-y-4">
+          <fieldset>
+            <legend class="block text-sm font-bold text-brand-navy mb-2">Is this a home or a commercial property? <span class="text-brand-coral">*</span></legend>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <label class="flex items-center gap-3 p-4 border-2 border-slate-100 rounded cursor-pointer">
+                <input type="radio" name="c-property" value="Residential" class="w-5 h-5 accent-brand-coral">
+                <span class="font-bold text-brand-navy">Residential</span>
+              </label>
+              <label class="flex items-center gap-3 p-4 border-2 border-slate-100 rounded cursor-pointer">
+                <input type="radio" name="c-property" value="Commercial" class="w-5 h-5 accent-brand-coral">
+                <span class="font-bold text-brand-navy">Commercial</span>
+              </label>
+            </div>
+          </fieldset>
           <div>
             <label for="c-name" class="block text-sm font-bold text-brand-navy mb-2">Full name <span class="text-brand-coral">*</span></label>
             <input type="text" id="c-name" autocomplete="name" class="w-full bg-slate-50 border border-slate-200 rounded p-4 text-slate-800 focus:border-brand-coral focus:outline-none">
@@ -275,6 +290,8 @@
               <option value="Brookhaven">Brookhaven, GA</option>
               <option value="Vinings">Vinings, GA</option>
               <option value="Dunwoody">Dunwoody, GA</option>
+              <option value="Buckhead">Buckhead, Atlanta</option>
+              <option value="Peachtree Corners">Peachtree Corners, GA</option>
               <option value="Other">Other</option>
             </select>
           </div>
@@ -292,6 +309,10 @@
             <p id="q-error-referral" class="hidden text-red-600 text-sm font-bold mt-2" role="alert">Please tell us where you found us.</p>
           </fieldset>
           <div>
+            <label for="c-service" class="block text-sm font-bold text-brand-navy mb-2">Service requested <span class="text-brand-coral">*</span></label>
+            <input type="text" id="c-service" maxlength="200" class="w-full bg-slate-50 border border-slate-200 rounded p-4 text-slate-800 focus:border-brand-coral focus:outline-none" placeholder="Fence, gutters, or the job that is not on the calculator">
+          </div>
+          <div>
             <label for="c-description" class="block text-sm font-bold text-brand-navy mb-2">What do you need? <span class="text-brand-coral">*</span></label>
             <textarea id="c-description" class="q-text w-full bg-slate-50 border border-slate-200 rounded p-4 text-slate-800 focus:border-brand-coral focus:outline-none" maxlength="2000" placeholder="A fence, gutters, or anything else we should look at."></textarea>
             <p id="c-error-description" class="hidden text-red-600 text-sm font-bold mt-2" role="alert">Tell us what you need done.</p>
@@ -304,7 +325,13 @@
       <div id="c-success" class="hidden space-y-8 text-center">
         <div class="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center text-4xl font-black mx-auto mb-2">&#10003;</div>
         <h2 class="text-3xl font-display font-black text-brand-navy tracking-tight">We got your request</h2>
-        <p class="text-sm text-slate-600 leading-relaxed max-w-lg mx-auto">Thanks, <span id="c-res-name" class="font-bold text-slate-800"></span>! We'll follow up at <span id="c-res-email" class="font-bold text-slate-800"></span> about what you described.</p>
+        <p class="text-sm text-slate-600 leading-relaxed max-w-lg mx-auto">Thanks, <span id="c-res-name" class="font-bold text-slate-800"></span>! We'll follow up at <span id="c-res-email" class="font-bold text-slate-800"></span>.</p>
+        <div class="bg-slate-50 p-6 border border-slate-200 rounded-lg max-w-md mx-auto text-left space-y-2">
+          <p class="text-sm text-slate-700"><span class="font-bold text-brand-navy">Property:</span> <span id="c-res-property"></span></p>
+          <p class="text-sm text-slate-700"><span class="font-bold text-brand-navy">City:</span> <span id="c-res-city"></span></p>
+          <p class="text-sm text-slate-700"><span class="font-bold text-brand-navy">Service:</span> <span id="c-res-service"></span></p>
+          <p class="text-sm text-slate-700"><span class="font-bold text-brand-navy">Details:</span> <span id="c-res-description"></span></p>
+        </div>
         <a href="/quote" class="btn-primary">Back to the quote calculator</a>
       </div>
     </div>
@@ -362,6 +389,7 @@
   <a href="tel:+14042163444" class="flex items-center justify-center gap-2 text-white font-black uppercase tracking-wide text-sm py-4">&#128222; Call Now For a Free Quote &mdash; (404) 216-3444</a>
 </div>
 
+<script src="/js/tracking.js"></script>
 <script src="/js/main.js"></script>
 </body>
 </html>
