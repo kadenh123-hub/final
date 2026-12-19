@@ -622,6 +622,75 @@ textarea.q-text {
 }
 
 /* Service-page estimate buttons. The labels are long, so they stack until there is room. */
+.area-group {
+  margin-bottom: 2.75rem;
+}
+.area-group h2 {
+  margin-bottom: 0.4rem;
+}
+.area-group-note {
+  color: #475569;
+  margin-bottom: 1rem;
+  max-width: 42rem;
+}
+.area-card {
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  min-width: 0;
+}
+.area-card:hover {
+  border-color: #e15a3a;
+  box-shadow: 0 8px 20px rgba(11, 46, 89, 0.08);
+}
+.area-card img {
+  width: 100%;
+  height: 10.5rem;
+  object-fit: cover;
+  display: block;
+}
+.area-card-body {
+  padding: 1rem 1.1rem 1.15rem;
+}
+.area-card h3 {
+  font-weight: 800;
+  color: #0b2e59;
+  margin-bottom: 0.35rem;
+}
+.area-card p {
+  color: #475569;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.location-photo {
+  margin: 0 0 1.75rem;
+  max-width: 48rem;
+}
+.location-photo img {
+  width: 100%;
+  height: auto;
+  border-radius: 0.75rem;
+  display: block;
+}
+.location-photo figcaption {
+  margin-top: 0.45rem;
+  color: #64748b;
+  font-size: 0.85rem;
+}
+.location-split {
+  display: grid;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+@media (min-width: 768px) {
+  .location-split {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
 .service-ctas {
   display: flex;
   flex-direction: column;
