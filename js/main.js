@@ -158,15 +158,29 @@ function initServiceMap(el) {
   const icon = L.divIcon({
     className: 'city-pin',
     html: '<span class="city-pin-dot"></span>',
-    iconSize: [16, 16],
-    iconAnchor: [8, 8],
+    iconSize: [44, 44],
+    iconAnchor: [22, 22],
   });
   const bounds = [];
+  const markers = [];
   SERVICE_CITIES.forEach((city) => {
     const marker = L.marker([city.lat, city.lng], { icon, title: city.name, keyboard: true, alt: city.name }).addTo(map);
-    marker.bindTooltip(city.name, { direction: 'top', offset: [0, -8] });
-    marker.on('click', () => { window.location.href = city.href; });
+    marker.city = city;
+    marker.bindTooltip(city.name, { direction: 'top', offset: [0, -14] });
+    markers.push(marker);
     bounds.push([city.lat, city.lng]);
+  });
+  markers.forEach((marker) => {
+    marker.on('click', () => {
+      const origin = map.latLngToContainerPoint(marker.getLatLng());
+      const cluster = markers.filter((other) => origin.distanceTo(map.latLngToContainerPoint(other.getLatLng())) < 36);
+      if (cluster.length < 2) {
+        window.location.href = marker.city.href;
+        return;
+      }
+      const links = cluster.map((other) => '<a href="' + other.city.href + '">' + other.city.name + '</a>').join('');
+      marker.bindPopup('<div class="city-cluster">' + links + '</div>').openPopup();
+    });
   });
   const fit = () => {
     if (el.clientHeight < 1) return;
