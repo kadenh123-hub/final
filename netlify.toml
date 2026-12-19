@@ -18,6 +18,19 @@
 [build]
   publish = "."
 
+
+# Deploy previews and branch deploys copy a noindex header into the publish
+# root. [[headers]] in this file cannot be limited to one deploy context, so
+# production does not get that file. The edge function below also sends
+# X-Robots-Tag: noindex, nofollow on any *.netlify.app host, and leaves
+# therealpressure.com indexable.
+
+[context.deploy-preview]
+  command = "cp netlify/headers/preview-noindex _headers"
+
+[context.branch-deploy]
+  command = "cp netlify/headers/preview-noindex _headers"
+
 [[edge_functions]]
   function = "noindex-preview"
   path = "/*"
@@ -222,6 +235,22 @@
   status = 200
 
 [[redirects]]
+  from = "/custom-request.html"
+  to = "/custom-request"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/custom-request/"
+  to = "/custom-request"
+  status = 301
+
+[[redirects]]
+  from = "/custom-request"
+  to = "/custom-request.html"
+  status = 200
+
+[[redirects]]
   from = "/privacy.html"
   to = "/privacy"
   status = 301
@@ -316,6 +345,41 @@
   from = "/services/deck-staining"
   to = "/services/deck-staining.html"
   status = 200
+
+
+[[redirects]]
+  from = "/services/window-cleaning.html"
+  to = "/services/window-cleaning"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/window-cleaning/"
+  to = "/services/window-cleaning"
+  status = 301
+
+[[redirects]]
+  from = "/services/window-cleaning"
+  to = "/services/window-cleaning.html"
+  status = 200
+
+# Keyword alias. The canonical commercial URL stays the existing page.
+[[redirects]]
+  from = "/services/commercial-pressure-washing.html"
+  to = "/services/commercial-building-cleaning"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/commercial-pressure-washing/"
+  to = "/services/commercial-building-cleaning"
+  status = 301
+
+[[redirects]]
+  from = "/services/commercial-pressure-washing"
+  to = "/services/commercial-building-cleaning"
+  status = 301
+  force = true
 
 [[redirects]]
   from = "/services/commercial-building-cleaning.html"
@@ -555,6 +619,39 @@
 [[redirects]]
   from = "/locations/dunwoody"
   to = "/locations/dunwoody.html"
+  status = 200
+
+
+[[redirects]]
+  from = "/locations/buckhead.html"
+  to = "/locations/buckhead"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/buckhead/"
+  to = "/locations/buckhead"
+  status = 301
+
+[[redirects]]
+  from = "/locations/buckhead"
+  to = "/locations/buckhead.html"
+  status = 200
+
+[[redirects]]
+  from = "/locations/peachtree-corners.html"
+  to = "/locations/peachtree-corners"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/peachtree-corners/"
+  to = "/locations/peachtree-corners"
+  status = 301
+
+[[redirects]]
+  from = "/locations/peachtree-corners"
+  to = "/locations/peachtree-corners.html"
   status = 200
 
 # Missing paths. Existing files and earlier rules win; this is not forced.

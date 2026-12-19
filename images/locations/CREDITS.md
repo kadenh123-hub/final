@@ -19,3 +19,5 @@ Each city page uses a real photograph of that place. Files in this folder are cr
 | Dunwoody | 400 Perimeter Center Terrace | `dunwoody.jpg` / `dunwoody.webp` | Thomson200 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [File:400 Perimeter Center Terrace, Dunwoody, GA July 2017.jpg](https://commons.wikimedia.org/wiki/File:400_Perimeter_Center_Terrace,_Dunwoody,_GA_July_2017.jpg) |
 
 The resized photographs that are under CC BY-SA stay under that same license. The rest of the site is not part of that license.
+
+Buckhead and Peachtree Corners do not have a landmark photo. Those pages use the same navy hero without a picture, because no properly credited photo of those places was added.
