@@ -503,6 +503,124 @@ textarea.q-text {
   resize: vertical;
 }
 
+.about-kicker {
+  color: #e15a3a;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin: 0 0 0.75rem;
+}
+.about-hero,
+.about-story,
+.about-work-inner,
+.about-principles-inner,
+.about-close {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 3.5rem 1rem;
+}
+.about-hero,
+.about-story {
+  display: grid;
+  gap: 2rem;
+  align-items: center;
+}
+.about-hero h1,
+.about-story h2,
+.about-principles h2,
+.about-work h2,
+.about-close h2 {
+  color: #0b2e59;
+  font-family: Sora, Inter, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  margin: 0 0 1.25rem;
+}
+.about-hero h1 { font-size: clamp(2rem, 4vw, 3.4rem); }
+.about-story h2,
+.about-principles h2,
+.about-work h2,
+.about-close h2 { font-size: clamp(1.7rem, 3vw, 2.4rem); }
+.about-hero p,
+.about-story p,
+.about-principles p,
+.about-work p,
+.about-close p {
+  color: #475569;
+  line-height: 1.7;
+  margin: 0 0 1rem;
+  max-width: 40rem;
+}
+.about-hero-photo,
+.about-story-photos figure,
+.about-gallery figure {
+  margin: 0;
+}
+.about-hero-photo img,
+.about-story-photos img,
+.about-gallery img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0.75rem;
+}
+.about-hero-photo img { max-height: 34rem; object-position: center 20%; }
+.about-story-photos {
+  display: grid;
+  gap: 0.85rem;
+}
+.about-story-photos img { height: 16rem; }
+.about-principles { background: #f8fafc; border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0; }
+.about-principle-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem 1.5rem;
+  list-style: none;
+  padding: 1.25rem 0 0;
+  margin: 0.5rem 0 0;
+  max-width: 40rem;
+}
+.about-principle-list li {
+  color: #0b2e59;
+  font-weight: 700;
+  padding-top: 0.75rem;
+  border-top: 2px solid #e15a3a;
+}
+.about-gallery {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem;
+  margin-top: 1.75rem;
+}
+.about-gallery img { height: 12rem; }
+.about-gallery figcaption {
+  color: #64748b;
+  font-size: 0.85rem;
+  margin-top: 0.4rem;
+}
+.about-close {
+  text-align: center;
+  padding-bottom: 4.5rem;
+}
+.about-close p { margin-left: auto; margin-right: auto; }
+.about-close .btn-primary { margin: 0.5rem 0 1.5rem; }
+.about-signoff {
+  color: #0b2e59 !important;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+@media (min-width: 768px) {
+  .about-hero,
+  .about-story { grid-template-columns: 1.15fr 0.85fr; gap: 3rem; }
+  .about-story-photos img { height: 14rem; }
+  .about-gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .about-gallery img { height: 14rem; }
+  .about-principle-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
 /* Service-page estimate buttons. The labels are long, so they stack until there is room. */
 .service-ctas {
   display: flex;
