@@ -51,6 +51,19 @@
   object-fit: cover;
   object-position: center;
 }
+.location-hero-photo img[src*="atlanta"] { object-position: center 42%; }
+.location-hero-photo img[src*="sandy-springs"] { object-position: center 28%; }
+.location-hero-photo img[src*="alpharetta"] { object-position: center 55%; }
+.location-hero-photo img[src*="marietta"] { object-position: center 48%; }
+.location-hero-photo img[src*="roswell"] { object-position: center 52%; }
+.location-hero-photo img[src*="johns-creek"] { object-position: center 46%; }
+.location-hero-photo img[src*="milton"] { object-position: center 42%; }
+.location-hero-photo img[src*="woodstock"] { object-position: center 58%; }
+.location-hero-photo img[src*="canton"] { object-position: center 48%; }
+.location-hero-photo img[src*="smyrna"] { object-position: center 58%; }
+.location-hero-photo img[src*="brookhaven"] { object-position: center 62%; }
+.location-hero-photo img[src*="vinings"] { object-position: center 46%; }
+.location-hero-photo img[src*="dunwoody"] { object-position: center 38%; }
 .location-hero-shade {
   position: absolute;
   inset: 0;

@@ -168,7 +168,7 @@ img.media-cover,
   .hero-photo-shade {
     background: linear-gradient(180deg, rgba(8, 22, 36, 0.88) 0%, rgba(8, 22, 36, 0.8) 100%);
   }
-  .hero-photo-bg { background-position: center 30%; }
+  .hero-photo-bg { background-position: center 38%; }
 }
 
 /* Compact interactive service map. z-index 0 keeps Leaflet controls under the sticky header. */
@@ -567,7 +567,15 @@ textarea.q-text {
   object-fit: cover;
   border-radius: 0.75rem;
 }
-.about-hero-photo img { max-height: 34rem; object-position: center 20%; }
+.about-hero-photo img { max-height: 34rem; object-position: center 22%; }
+.about-story-photos img[src*="house-wash-action"] { object-position: center 42%; }
+.about-story-photos img[src*="crew-driveway"] { object-position: center 38%; }
+.about-gallery img[src*="house-washing"] { object-position: center 42%; }
+.about-gallery img[src*="driveway"] { object-position: center 72%; }
+.about-gallery img[src*="deck"] { object-position: center 62%; }
+.about-gallery img[src*="commercial-building"] { object-position: center 58%; }
+.about-gallery img[src*="jobs/commercial"] { object-position: 28% 50%; }
+.about-gallery img[src*="pressure-washing"] { object-position: center 42%; }
 .about-story-photos {
   display: grid;
   gap: 0.85rem;
@@ -652,6 +660,22 @@ textarea.q-text {
   object-fit: cover;
   display: block;
 }
+.area-card img[src*="house-washing"] { object-position: center 42%; }
+.area-card img[src*="siding-closeup"],
+.area-card img[src*="home-soft-wash"],
+.area-card img[src*="house-siding-pair"],
+.area-card img[src*="brick-exterior"],
+.area-card img[src*="brick-mailbox"],
+.area-card img[src*="roof-washing"] { object-position: center center; }
+.area-card img[src*="concrete-cleaning"],
+.area-card img[src*="jobs/driveway"] { object-position: center 74%; }
+.area-card img[src*="jobs/deck"] { object-position: center 64%; }
+.area-card img[src*="commercial-building"] { object-position: center 58%; }
+.area-card img[src*="walk-after"] { object-position: center 58%; }
+.area-card img[src*="crew-driveway"] { object-position: center 36%; }
+.area-card img[src*="walkway"] { object-position: center 42%; }
+.area-card img[src*="house-wash-action"] { object-position: center 42%; }
+.area-card img[src*="jobs/commercial"] { object-position: 28% 50%; }
 .area-card-body {
   padding: 1rem 1.1rem 1.15rem;
 }
@@ -675,6 +699,17 @@ textarea.q-text {
   border-radius: 0.75rem;
   display: block;
 }
+.location-photo img[src*="house-washing"],
+.location-photo img[src*="house-wash-action"],
+.location-photo img[src*="driveway"],
+.location-photo img[src*="deck"],
+.location-photo img[src*="walk-after"],
+.location-photo img[src*="crew-driveway"],
+.location-photo img[src*="commercial-building"] {
+  max-height: 36rem;
+  object-fit: contain;
+  background: #e7eef2;
+}
 .location-photo figcaption {
   margin-top: 0.45rem;
   color: #64748b;
@@ -689,6 +724,61 @@ textarea.q-text {
   .location-split {
     grid-template-columns: 1fr 1fr;
   }
+}
+
+/* Photo frames that the compiled stylesheet never emitted. */
+.h-44 { height: 11rem; }
+.h-72 { height: 18rem; }
+.h-80 { height: 20rem; }
+@media (min-width: 768px) {
+  .md\:h-full { height: 100%; }
+}
+@media (min-width: 1024px) {
+  .lg\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lg\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+img.object-cover,
+.object-cover {
+  object-fit: cover;
+}
+
+.service-card-photo,
+.service-hero-photo {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+}
+.service-card-photo { height: 11rem; }
+.service-card-pair {
+  object-fit: contain;
+  background: #e7eef2;
+}
+.service-hero-photo { height: 18rem; }
+.service-support-photo {
+  display: block;
+  width: 100%;
+  height: 20rem;
+  object-fit: cover;
+  border-radius: 0.75rem;
+}
+
+img.media-pair {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  background: #e7eef2;
+}
+
+.ba-slider.ba-wide { aspect-ratio: 2 / 1; }
+
+.photo-note {
+  color: #475569;
+  line-height: 1.7;
+  max-width: 42rem;
 }
 
 .service-ctas {
