@@ -1,5 +1,6 @@
 /* Round 2: one-row header, photo frames, hero, service-area map. */
 
+.bg-brand-navy a[href^="tel:"] { white-space: nowrap; }
 .site-bar {
   display: flex;
   align-items: center;
@@ -159,6 +160,7 @@ img.media-cover,
   color: #fff;
   border-color: #fff;
   background: transparent;
+  white-space: nowrap;
 }
 .hero-photo .btn-secondary:hover {
   background: #fff;
@@ -675,7 +677,8 @@ textarea.q-text {
 .area-card img[src*="crew-driveway"] { object-position: center 36%; }
 .area-card img[src*="walkway"] { object-position: center 42%; }
 .area-card img[src*="house-wash-action"] { object-position: center 42%; }
-.area-card img[src*="jobs/commercial"] { object-position: 28% 50%; }
+ .area-card img[src*="jobs/commercial"] { object-position: 28% 50%; }
+.area-card img[src*="pressure-washing"] { object-position: center 42%; }
 .area-card-body {
   padding: 1rem 1.1rem 1.15rem;
 }
