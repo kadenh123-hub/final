@@ -776,6 +776,15 @@ img.media-pair {
   background: #e7eef2;
 }
 
+img.media-fill {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+
 .ba-slider.ba-wide { aspect-ratio: 2 / 1; }
 
 .photo-note {
