@@ -3,13 +3,13 @@
 //
 // Customer confirmation email is sent only when both are set in the Netlify UI
 // (scope: Functions), then the site is redeployed:
-//   QUOTE_EMAIL_API_KEY  Resend API key
-//   QUOTE_EMAIL_FROM     verified from-address, e.g. Under Pressure <quotes@example.com>
+//   GMAIL_USER          Gmail address used for SMTP auth and the From address
+//   GMAIL_APP_PASSWORD  Google app password for that Gmail account
 // Optional:
-//   QUOTE_EMAIL_LIST_ID  Resend audience id. When set, the submitter is added
-//                        to that audience for a future email list. When unset,
-//                        no list call is made.
+//   GMAIL_FROM_NAME     Friendly From name. Defaults to "Under Pressure".
 // See SETUP-ANALYTICS-AND-EMAIL.md.
+
+import nodemailer from "nodemailer";
 
 const HOURS_LINE = "Hours are Monday through Saturday, 8:00 AM to 6:00 PM. Closed Sunday.";
 const PHONE_LINE = "We will follow up at this email address. You can also call (404) 216-3444.";
@@ -94,46 +94,40 @@ function confirmationText(formName, data) {
   return lines.join("\n");
 }
 
-async function sendResendEmail(apiKey, from, to, subject, text) {
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: "Bearer " + apiKey,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ from, to: [to], subject, text }),
-  });
-  if (!response.ok) {
-    const body = await response.text();
-    throw new Error("Resend email failed (" + response.status + "): " + body.slice(0, 300));
-  }
+function gmailFromAddress(user) {
+  const fromName = envGet("GMAIL_FROM_NAME") || "Under Pressure";
+  return '"' + fromName.replace(/"/g, "") + '" <' + user + ">";
 }
 
-async function addToList(apiKey, listId, email) {
-  const response = await fetch("https://api.resend.com/audiences/" + encodeURIComponent(listId) + "/contacts", {
-    method: "POST",
-    headers: {
-      Authorization: "Bearer " + apiKey,
-      "Content-Type": "application/json",
+export function createGmailTransport(user, appPassword) {
+  return nodemailer.createTransport({
+    host: "smtp.gmail.com",
+    port: 465,
+    secure: true,
+    auth: {
+      user,
+      pass: appPassword.replace(/\s+/g, ""),
     },
-    body: JSON.stringify({ email, unsubscribed: false }),
   });
-  if (!response.ok) {
-    const body = await response.text();
-    console.warn("Resend list add failed (" + response.status + "): " + body.slice(0, 300));
-  }
+}
+
+async function sendGmail(user, appPassword, to, subject, text) {
+  const transporter = createGmailTransport(user, appPassword);
+  await transporter.sendMail({
+    from: gmailFromAddress(user),
+    replyTo: user,
+    to,
+    subject,
+    text,
+  });
 }
 
 export default {
   async formSubmitted(event) {
-    const apiKey = envGet("QUOTE_EMAIL_API_KEY");
-    if (!apiKey) {
-      console.log("QUOTE_EMAIL_API_KEY is unset. Customer confirmation email skipped.");
-      return;
-    }
-    const from = envGet("QUOTE_EMAIL_FROM");
-    if (!from) {
-      console.warn("QUOTE_EMAIL_FROM is unset. Customer confirmation email skipped.");
+    const user = envGet("GMAIL_USER");
+    const appPassword = envGet("GMAIL_APP_PASSWORD");
+    if (!user || !appPassword) {
+      console.log("GMAIL_USER or GMAIL_APP_PASSWORD is unset. Customer confirmation email skipped.");
       return;
     }
 
@@ -150,9 +144,6 @@ export default {
       ? "We received your Under Pressure request"
       : "Your Under Pressure estimate request";
 
-    await sendResendEmail(apiKey, from, to, subject, confirmationText(formName, data));
-
-    const listId = envGet("QUOTE_EMAIL_LIST_ID");
-    if (listId) await addToList(apiKey, listId, to);
+    await sendGmail(user, appPassword, to, subject, confirmationText(formName, data));
   },
 };

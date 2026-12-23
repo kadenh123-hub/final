@@ -1,0 +1,8 @@
+{
+  "name": "under-pressure-site",
+  "private": true,
+  "description": "Static site and Netlify Functions for Under Pressure.",
+  "dependencies": {
+    "nodemailer": "^6.10.1"
+  }
+}
