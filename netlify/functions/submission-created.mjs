@@ -51,7 +51,10 @@ function confirmationText(formName, data) {
     if (data.squareFootage) lines.push("Sizes: " + data.squareFootage);
     if (data.windowScreens) lines.push("Window screens: " + data.windowScreens);
     if (data.notes) lines.push("Notes: " + data.notes);
-    if (data.projectPhotos) lines.push("Photos: " + data.projectPhotos);
+    const photos = [data.projectPhotos, data.projectPhoto2, data.projectPhoto3, data.projectPhoto4, data.projectPhoto5].filter(Boolean);
+    if (photos.length) lines.push("Photos: " + photos.join(", "));
+    if (data.commercialProjectType) lines.push("Commercial project type: " + data.commercialProjectType);
+    if (data.buildingCount) lines.push("Buildings: " + data.buildingCount);
     if (data.estimatedPriceRange) lines.push("Estimated range: " + data.estimatedPriceRange);
     if (data.estimatedPriceRange && data.estimatedPriceRange !== "Custom estimate") {
       lines.push("A $200 minimum applies to the priced part of the job. This is a ballpark, not a final price.");
@@ -61,6 +64,13 @@ function confirmationText(formName, data) {
   }
   if (data.serviceRequested) lines.push("Service requested: " + data.serviceRequested);
   if (data.description) lines.push("Details: " + data.description);
+  if (formName === "custom-request") {
+    const photos = [data.projectPhotos, data.projectPhoto2, data.projectPhoto3, data.projectPhoto4, data.projectPhoto5].filter(Boolean);
+    if (photos.length) lines.push("Photos: " + photos.join(", "));
+    if (data.commercialProjectType) lines.push("Commercial project type: " + data.commercialProjectType);
+    if (data.buildingCount) lines.push("Buildings: " + data.buildingCount);
+    if (data.address) lines.push("Address: " + data.address);
+  }
   lines.push("");
   lines.push("We will follow up at this email address. You can also call (404) 216-3444.");
   lines.push("Hours are Monday through Sunday, 8:00 AM to 6:00 PM.");
