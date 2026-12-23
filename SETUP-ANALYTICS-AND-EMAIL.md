@@ -36,7 +36,7 @@ Netlify already stores `quote-request` and `custom-request` submissions and can 
 | Variable | Purpose |
 | --- | --- |
 | `QUOTE_EMAIL_API_KEY` | Resend API key |
-| `QUOTE_EMAIL_FROM` | Verified from-address, for example `Under Pressure <quotes@therealpressure.com>` |
+| `QUOTE_EMAIL_FROM` | Verified Resend from-address for a domain you control, for example `Under Pressure <quotes@your-verified-domain.com>` |
 
 If `QUOTE_EMAIL_API_KEY` is empty, the function logs a skip and returns. It does not throw, and it does not change Netlify's own notification.
 
@@ -50,7 +50,7 @@ Set them with the Netlify CLI or the UI, not in `netlify.toml`:
 
 ```bash
 netlify env:set QUOTE_EMAIL_API_KEY "re_..." --context production --scope functions
-netlify env:set QUOTE_EMAIL_FROM "Under Pressure <quotes@therealpressure.com>" --context production --scope functions
+netlify env:set QUOTE_EMAIL_FROM "Under Pressure <quotes@your-verified-domain.com>" --context production --scope functions
 ```
 
 The function uses Resend (`https://api.resend.com/emails`). Another provider means editing that one file. Do not put the API key in git.
