@@ -17,6 +17,7 @@
 
 [build]
   publish = "."
+  command = "npm install"
 
 
 # Deploy previews and branch deploys copy a noindex header into the publish
@@ -26,10 +27,10 @@
 # therealpressure.com indexable.
 
 [context.deploy-preview]
-  command = "cp netlify/headers/preview-noindex _headers"
+  command = "npm install && cp netlify/headers/preview-noindex _headers"
 
 [context.branch-deploy]
-  command = "cp netlify/headers/preview-noindex _headers"
+  command = "npm install && cp netlify/headers/preview-noindex _headers"
 
 [[edge_functions]]
   function = "noindex-preview"
@@ -653,6 +654,14 @@
   from = "/locations/peachtree-corners"
   to = "/locations/peachtree-corners.html"
   status = 200
+
+# Keep installed function dependencies off the public site. publish = "." would
+# otherwise expose node_modules after npm install.
+[[redirects]]
+  from = "/node_modules/*"
+  to = "/404.html"
+  status = 404
+  force = true
 
 # Missing paths. Existing files and earlier rules win; this is not forced.
 [[redirects]]

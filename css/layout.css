@@ -155,6 +155,7 @@ img.media-cover,
 }
 .hero-photo h1 { color: #fff; }
 .hero-photo .hero-accent { color: #e7f3d8; }
+.hero-photo h1 .hero-keep { white-space: nowrap; }
 .hero-photo .hero-lead { color: #f8fafc; }
 .hero-photo .btn-secondary {
   color: #fff;
@@ -366,6 +367,64 @@ img.media-cover,
 .quote-cta-note a:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 3px;
+}
+
+/* Bottom call bar: keep the phone number on one line at 375px. */
+.sticky-call-bar .sticky-call-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem 0.5rem;
+  color: #fff;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 0.8125rem;
+  line-height: 1.25;
+  padding: 0.85rem 0.75rem;
+  text-align: center;
+}
+.sticky-call-bar .sticky-call-phone {
+  white-space: nowrap;
+}
+@media (max-width: 389px) {
+  .sticky-call-bar .sticky-call-link {
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+  }
+}
+
+.q-photo-help,
+.q-photo-list {
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: #64748b;
+}
+.q-photo-list {
+  padding-left: 1.1rem;
+}
+.q-photo-error {
+  margin-top: 0.5rem;
+  color: #dc2626;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+.q-commercial-panel {
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+  background: #f8fafc;
+}
+.q-commercial-types {
+  display: grid;
+  gap: 0.65rem;
+}
+@media (min-width: 640px) {
+  .q-commercial-types {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 /* Quote form: one square-footage stepper per service, plus referral chips. */

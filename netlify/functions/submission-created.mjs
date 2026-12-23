@@ -3,17 +3,23 @@
 //
 // Customer confirmation email is sent only when both are set in the Netlify UI
 // (scope: Functions), then the site is redeployed:
-//   QUOTE_EMAIL_API_KEY  Resend API key
-//   QUOTE_EMAIL_FROM     verified from-address, e.g. Under Pressure <quotes@therealpressure.com>
+//   GMAIL_USER          Gmail address used for SMTP auth and the From address
+//   GMAIL_APP_PASSWORD  Google app password for that Gmail account
 // Optional:
-//   QUOTE_EMAIL_LIST_ID  Resend audience id. When set, the submitter is added
-//                        to that audience for a future email list. When unset,
-//                        no list call is made.
+//   GMAIL_FROM_NAME     Friendly From name. Defaults to "Under Pressure".
+//   GMAIL_REPLY_TO      Inbox that receives customer replies. Defaults to Kadenhus@gmail.com.
 // See SETUP-ANALYTICS-AND-EMAIL.md.
+
+import nodemailer from "nodemailer";
+import { buildConfirmationEmail } from "../lib/confirmation-email.mjs";
 
 function envGet(name) {
   if (typeof Netlify !== "undefined" && Netlify.env && typeof Netlify.env.get === "function") {
-    return String(Netlify.env.get(name) || "").trim();
+    const value = String(Netlify.env.get(name) || "").trim();
+    if (value) return value;
+  }
+  if (typeof process !== "undefined" && process.env && process.env[name]) {
+    return String(process.env[name] || "").trim();
   }
   return "";
 }
@@ -28,104 +34,102 @@ function readSubmission(event) {
   const payload = event && event.payload;
   if (payload && payload.data && typeof payload.data === "object") {
     return {
-      formName: String(payload.form_name || ""),
+      formName: String(payload.form_name || payload.formName || ""),
       data: payload.data,
     };
   }
   return { formName: "", data: {} };
 }
 
-function confirmationText(formName, data) {
-  const property = data.propertyType || "Not specified";
-  const city = data.city || "Not specified";
-  const lines = [
-    "Thanks for contacting Under Pressure (The Real Under Pressure LLC).",
-    "",
-    "We received this request:",
-    "Property type: " + property,
-    "City: " + city,
-  ];
-  if (formName === "quote-request" || data.services) {
-    lines.push("Services: " + (data.services || "Not specified"));
-    if (data.address) lines.push("Address: " + data.address);
-    if (data.squareFootage) lines.push("Sizes: " + data.squareFootage);
-    if (data.windowScreens) lines.push("Window screens: " + data.windowScreens);
-    if (data.notes) lines.push("Notes: " + data.notes);
-    if (data.projectPhotos) lines.push("Photos: " + data.projectPhotos);
-    if (data.estimatedPriceRange) lines.push("Estimated range: " + data.estimatedPriceRange);
-    if (data.estimatedPriceRange && data.estimatedPriceRange !== "Custom estimate") {
-      lines.push("A $200 minimum applies to the priced part of the job. This is a ballpark, not a final price.");
-    } else {
-      lines.push("No calculator range was attached. We will price this from the address and any photos.");
-    }
-  }
-  if (data.serviceRequested) lines.push("Service requested: " + data.serviceRequested);
-  if (data.description) lines.push("Details: " + data.description);
-  lines.push("");
-  lines.push("We will follow up at this email address. You can also call (404) 216-3444.");
-  lines.push("Hours are Monday through Sunday, 8:00 AM to 6:00 PM.");
-  return lines.join("\n");
+function gmailFromAddress(user) {
+  const fromName = envGet("GMAIL_FROM_NAME") || "Under Pressure";
+  return '"' + fromName.replace(/"/g, "") + '" <' + user + ">";
 }
 
-async function sendResendEmail(apiKey, from, to, subject, text) {
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: "Bearer " + apiKey,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ from, to: [to], subject, text }),
-  });
-  if (!response.ok) {
-    const body = await response.text();
-    throw new Error("Resend email failed (" + response.status + "): " + body.slice(0, 300));
-  }
+function replyToAddress() {
+  return envGet("GMAIL_REPLY_TO") || "Kadenhus@gmail.com";
 }
 
-async function addToList(apiKey, listId, email) {
-  const response = await fetch("https://api.resend.com/audiences/" + encodeURIComponent(listId) + "/contacts", {
-    method: "POST",
-    headers: {
-      Authorization: "Bearer " + apiKey,
-      "Content-Type": "application/json",
+function logDelivery(fields) {
+  console.log(JSON.stringify({
+    event: "confirmation_email",
+    ...fields,
+  }));
+}
+
+export function createGmailTransport(user, appPassword) {
+  return nodemailer.createTransport({
+    host: "smtp.gmail.com",
+    port: 465,
+    secure: true,
+    auth: {
+      user,
+      pass: appPassword.replace(/\s+/g, ""),
     },
-    body: JSON.stringify({ email, unsubscribed: false }),
   });
-  if (!response.ok) {
-    const body = await response.text();
-    console.warn("Resend list add failed (" + response.status + "): " + body.slice(0, 300));
-  }
+}
+
+async function sendGmail(user, appPassword, to, message) {
+  const transporter = createGmailTransport(user, appPassword);
+  await transporter.sendMail({
+    from: gmailFromAddress(user),
+    replyTo: replyToAddress(),
+    to,
+    subject: message.subject,
+    text: message.text,
+    html: message.html,
+  });
 }
 
 export default {
   async formSubmitted(event) {
-    const apiKey = envGet("QUOTE_EMAIL_API_KEY");
-    if (!apiKey) {
-      console.log("QUOTE_EMAIL_API_KEY is unset. Customer confirmation email skipped.");
-      return;
-    }
-    const from = envGet("QUOTE_EMAIL_FROM");
-    if (!from) {
-      console.warn("QUOTE_EMAIL_FROM is unset. Customer confirmation email skipped.");
+    const user = envGet("GMAIL_USER");
+    const appPassword = envGet("GMAIL_APP_PASSWORD");
+    const submission = readSubmission(event);
+    const formName = submission.formName || "unknown";
+    const propertyType = String(submission.data.propertyType || "").trim() || "unspecified";
+
+    if (!user || !appPassword) {
+      logDelivery({
+        status: "skipped",
+        reason: "missing_gmail_credentials",
+        formName,
+        propertyType,
+      });
       return;
     }
 
-    const submission = readSubmission(event);
     const data = submission.data;
     const to = String(data.email || "").trim();
     if (!to || !to.includes("@")) {
-      console.warn("Form submission has no customer email. Confirmation skipped.");
+      logDelivery({
+        status: "skipped",
+        reason: "missing_customer_email",
+        formName,
+        propertyType,
+      });
       return;
     }
 
-    const formName = submission.formName;
-    const subject = formName === "custom-request"
-      ? "We received your Under Pressure request"
-      : "Your Under Pressure estimate request";
-
-    await sendResendEmail(apiKey, from, to, subject, confirmationText(formName, data));
-
-    const listId = envGet("QUOTE_EMAIL_LIST_ID");
-    if (listId) await addToList(apiKey, listId, to);
+    const message = buildConfirmationEmail(formName, data, envGet, replyToAddress());
+    try {
+      await sendGmail(user, appPassword, to, message);
+      logDelivery({
+        status: "sent",
+        formName,
+        propertyType,
+        variation: message.commercial ? "commercial" : "residential",
+        estimateShown: message.estimateShown,
+      });
+    } catch (error) {
+      logDelivery({
+        status: "failed",
+        formName,
+        propertyType,
+        variation: message.commercial ? "commercial" : "residential",
+        error: error && error.message ? String(error.message).slice(0, 180) : "send_failed",
+      });
+      throw error;
+    }
   },
 };

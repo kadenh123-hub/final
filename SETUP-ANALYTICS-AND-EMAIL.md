@@ -31,26 +31,31 @@ Then, in each tool, submit `https://therealpressure.com/sitemap.xml`. Deploy pre
 
 Netlify already stores `quote-request` and `custom-request` submissions and can email `Kadenhus@gmail.com` from the form notification settings. That path stays in place.
 
-`netlify/functions/submission-created.mjs` runs after a submission is stored. It emails the customer only when both of these environment variables are set with **Functions** scope, then the site is redeployed:
+`netlify/functions/submission-created.mjs` runs after a submission is stored. It emails the customer through Nodemailer and Gmail SMTP (`smtp.gmail.com`, port 465) only when both of these environment variables are set with **Functions** scope, then the site is redeployed:
 
 | Variable | Purpose |
 | --- | --- |
-| `QUOTE_EMAIL_API_KEY` | Resend API key |
-| `QUOTE_EMAIL_FROM` | Verified from-address, for example `Under Pressure <quotes@therealpressure.com>` |
+| `GMAIL_USER` | Gmail address used to sign in to SMTP and as the From address |
+| `GMAIL_APP_PASSWORD` | Google app password for that Gmail account. This is not the normal Gmail login password. |
 
-If `QUOTE_EMAIL_API_KEY` is empty, the function logs a skip and returns. It does not throw, and it does not change Netlify's own notification.
-
-Optional, for a future email list:
+Optional:
 
 | Variable | Purpose |
 | --- | --- |
-| `QUOTE_EMAIL_LIST_ID` | Resend audience id. When set, the submitter's email is added to that audience. When unset, no list call is made. |
+| `GMAIL_FROM_NAME` | Friendly From name. Defaults to `Under Pressure`. |
+| `GMAIL_REPLY_TO` | Inbox that receives customer replies and photo attachments. Defaults to `Kadenhus@gmail.com`. |
 
-Set them with the Netlify CLI or the UI, not in `netlify.toml`:
+If `GMAIL_USER` or `GMAIL_APP_PASSWORD` is empty, the function logs a skip and returns. It does not throw, and it does not change Netlify's own notification.
+
+Create the app password in the Google Account that will send the mail: Google Account > Security > 2-Step Verification > App passwords. Then set the variables with the Netlify CLI or the UI, not in `netlify.toml`:
 
 ```bash
-netlify env:set QUOTE_EMAIL_API_KEY "re_..." --context production --scope functions
-netlify env:set QUOTE_EMAIL_FROM "Under Pressure <quotes@therealpressure.com>" --context production --scope functions
+netlify env:set GMAIL_USER "you@gmail.com" --scope functions
+netlify env:set GMAIL_APP_PASSWORD "xxxx xxxx xxxx xxxx" --scope functions
+netlify env:set GMAIL_FROM_NAME "Under Pressure" --scope functions
+netlify env:set GMAIL_REPLY_TO "Kadenhus@gmail.com" --scope functions
 ```
 
-The function uses Resend (`https://api.resend.com/emails`). Another provider means editing that one file. Do not put the API key in git.
+The confirmation email uses the residential or commercial template, includes a plain-text fallback, and loads the logo from the current Netlify site URL so Gmail can fetch it before the production domain is connected.
+
+Do not put the Gmail address password or app password in git.

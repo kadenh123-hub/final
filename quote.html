@@ -88,8 +88,7 @@
  "Wednesday",
  "Thursday",
  "Friday",
- "Saturday",
- "Sunday"
+ "Saturday"
  ],
  "opens": "08:00",
  "closes": "18:00"
@@ -124,7 +123,7 @@
  <div class="flex items-center gap-3 text-center sm:text-left">
  <a href="https://www.google.com/search?q=The%20Real%20Under%20Pressure&stick=H4sIAAAAAAAAAONgU1I1qDBLTUsytTBOTE5MSU02NzG3MqhITLEwNE1MM7YwMjG1sLRIXMQqHpKRqhCUmpijEJqXklqkEFCUWlxcWpQKAA5cgAFDAAAA#mpd=~18331988472432314647/customers/reviews" target="_blank" rel="noopener" class="hover:text-white">&#9733; 5.0 rated on Google</a>
  <span class="hidden sm:inline text-slate-500">|</span>
- <span class="hidden md:inline">Mon–Sun, 8 AM–6 PM</span>
+ <span class="hidden md:inline">Mon–Sat, 8 AM–6 PM</span>
  <span class="hidden sm:inline text-slate-500">|</span>
  <span class="text-brand-sky font-bold">Serving Metro Atlanta</span>
  </div>
@@ -240,7 +239,13 @@
  <input type="text" name="priceBreakdown">
  <input type="text" name="address">
  <textarea name="notes"></textarea>
- <input type="file" name="projectPhotos" accept="image/*" multiple>
+ <input type="text" name="commercialProjectType">
+ <input type="text" name="buildingCount">
+ <input type="file" name="projectPhotos" accept="image/*">
+ <input type="file" name="projectPhoto2" accept="image/*">
+ <input type="file" name="projectPhoto3" accept="image/*">
+ <input type="file" name="projectPhoto4" accept="image/*">
+ <input type="file" name="projectPhoto5" accept="image/*">
  <p>
  <label>Do not fill this out if you are human: <input name="bot-field" tabindex="-1" autocomplete="off"></label>
  </p>
@@ -255,7 +260,7 @@
  <div id="q-tab-3" class="text-slate-400 flex flex-col items-center gap-1"><span class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center">3</span>Quote</div>
  </div>
  <div id="q-step-1" class="space-y-8">
- <div class="text-center mb-8"><h1 class="text-3xl font-display font-black text-brand-navy tracking-tight">What Can We Clean for You?</h1><p class="text-slate-500 mt-2">Select each service and enter its size for an instant ballpark estimate.</p><p class="text-slate-500 mt-3">Open Monday through Sunday, 8:00 AM to 6:00 PM. <a href="tel:+14042163444" class="text-brand-blue font-semibold hover:underline">(404) 216-3444</a> · <a href="mailto:Kadenhus@gmail.com" class="text-brand-blue font-semibold hover:underline">Kadenhus@gmail.com</a> · Sandy Springs and Metro Atlanta.</p></div>
+ <div class="text-center mb-8"><h1 class="text-3xl font-display font-black text-brand-navy tracking-tight">What Can We Clean for You?</h1><p class="text-slate-500 mt-2">Select each service and enter its size for an instant ballpark estimate.</p><p class="text-slate-500 mt-3">Open Monday through Saturday, 8:00 AM to 6:00 PM. Closed Sunday. <a href="tel:+14042163444" class="text-brand-blue font-semibold hover:underline">(404) 216-3444</a> · <a href="mailto:Kadenhus@gmail.com" class="text-brand-blue font-semibold hover:underline">Kadenhus@gmail.com</a> · Sandy Springs and Metro Atlanta.</p></div>
  <div id="q-error-1" class="hidden bg-red-50 text-red-600 border border-red-200 text-sm font-bold p-4 rounded text-center" role="alert"></div>
  <fieldset>
  <legend class="block text-sm font-bold text-brand-navy mb-2">Is this a home or a commercial property? <span class="text-brand-coral">*</span></legend>
@@ -270,6 +275,23 @@
  </label>
  </div>
  </fieldset>
+ <div id="q-commercial-panel" class="q-commercial-panel hidden">
+ <p class="text-sm font-bold text-brand-navy mb-2">What kind of commercial property is this?</p>
+ <p class="text-sm text-slate-600 mb-4">Large buildings, multiple buildings, parking lots, shopping centers, schools, post-construction cleanup, and jobs with unknown square footage can all be requested here. The instant calculator still prices straightforward commercial work up to 6,000 sq ft. Larger or more complex jobs are sent as a custom commercial estimate.</p>
+ <div class="q-commercial-types mb-4">
+ <label class="flex items-center gap-3 p-3 border border-slate-200 rounded bg-white cursor-pointer"><input type="radio" name="q-commercial-type" value="Single building" class="w-4 h-4 accent-brand-coral"><span class="text-sm font-semibold text-brand-navy">Single building</span></label>
+ <label class="flex items-center gap-3 p-3 border border-slate-200 rounded bg-white cursor-pointer"><input type="radio" name="q-commercial-type" value="Large building" class="w-4 h-4 accent-brand-coral"><span class="text-sm font-semibold text-brand-navy">Large building</span></label>
+ <label class="flex items-center gap-3 p-3 border border-slate-200 rounded bg-white cursor-pointer"><input type="radio" name="q-commercial-type" value="Multiple buildings" class="w-4 h-4 accent-brand-coral"><span class="text-sm font-semibold text-brand-navy">Multiple buildings</span></label>
+ <label class="flex items-center gap-3 p-3 border border-slate-200 rounded bg-white cursor-pointer"><input type="radio" name="q-commercial-type" value="Parking lot" class="w-4 h-4 accent-brand-coral"><span class="text-sm font-semibold text-brand-navy">Parking lot</span></label>
+ <label class="flex items-center gap-3 p-3 border border-slate-200 rounded bg-white cursor-pointer"><input type="radio" name="q-commercial-type" value="Shopping center" class="w-4 h-4 accent-brand-coral"><span class="text-sm font-semibold text-brand-navy">Shopping center</span></label>
+ <label class="flex items-center gap-3 p-3 border border-slate-200 rounded bg-white cursor-pointer"><input type="radio" name="q-commercial-type" value="School or university" class="w-4 h-4 accent-brand-coral"><span class="text-sm font-semibold text-brand-navy">School or university</span></label>
+ <label class="flex items-center gap-3 p-3 border border-slate-200 rounded bg-white cursor-pointer"><input type="radio" name="q-commercial-type" value="Post-construction cleanup" class="w-4 h-4 accent-brand-coral"><span class="text-sm font-semibold text-brand-navy">Post-construction cleanup</span></label>
+ <label class="flex items-center gap-3 p-3 border border-slate-200 rounded bg-white cursor-pointer"><input type="radio" name="q-commercial-type" value="Square footage unknown" class="w-4 h-4 accent-brand-coral"><span class="text-sm font-semibold text-brand-navy">Square footage unknown</span></label>
+ </div>
+ <label for="q-building-count" class="block text-sm font-bold text-brand-navy mb-2">Number of buildings <span class="text-slate-500 font-semibold">(optional)</span></label>
+ <input type="number" id="q-building-count" min="1" max="200" step="1" inputmode="numeric" placeholder="1" class="w-full bg-white border border-slate-200 rounded p-3 text-slate-800 focus:border-brand-coral focus:outline-none">
+ <p class="text-sm text-slate-600 mt-4">Need to describe the property in more detail? <a href="/custom-request?property=commercial" class="text-brand-blue font-semibold hover:underline">Send a custom commercial request</a>.</p>
+ </div>
  <div class="grid sm:grid-cols-2 gap-4 items-start">
  <div class="q-service bg-white border-2 border-slate-100 rounded shadow-sm">
  <label class="flex items-center gap-4 p-5 cursor-pointer">
@@ -344,10 +366,10 @@
  <label for="q-sqft-commercial" class="q-sqft-label">Square feet</label>
  <div class="q-stepper">
  <button type="button" class="q-step" data-dir="-1" aria-label="Decrease Commercial Building Cleaning square feet">&minus;</button>
- <input type="number" id="q-sqft-commercial" class="q-sqft-input" data-unit="sqft" data-min="500" data-max="6000" data-step="100" inputmode="numeric" min="500" max="6000" step="1" placeholder="500–6000" autocomplete="off">
+ <input type="number" id="q-sqft-commercial" class="q-sqft-input" data-unit="sqft" data-min="500" data-max="250000" data-catalog-max="6000" data-step="100" inputmode="numeric" min="500" max="250000" step="1" placeholder="500+" autocomplete="off">
  <button type="button" class="q-step" data-dir="1" aria-label="Increase Commercial Building Cleaning square feet">+</button>
  </div>
- <p class="q-sqft-hint">500–6,000 sq ft</p>
+ <p class="q-sqft-hint">500–6,000 sq ft for an instant range. Larger sizes are sent as a custom commercial estimate.</p>
  <p class="q-sqft-error hidden" role="alert"></p>
  </div>
  </div>
@@ -453,8 +475,10 @@
  </div>
  <div>
  <label for="q-photos" class="block text-sm font-bold text-brand-navy mb-2">Project photos</label>
- <input type="file" id="q-photos" accept="image/*" multiple class="w-full text-sm text-slate-600">
- <p class="text-xs text-slate-500 mt-2">Optional. A few pictures of the surface help us price it.</p>
+ <input type="file" id="q-photos" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/*" multiple class="w-full text-sm text-slate-600">
+ <p class="q-photo-help">Optional. Up to 5 photos, 8 MB total. JPG, PNG, WEBP, or HEIC. Pictures of the surface help us price the job.</p>
+ <ul id="q-photo-list" class="q-photo-list hidden"></ul>
+ <p id="q-photo-error" class="q-photo-error hidden" role="alert"></p>
  </div>
  </div>
  <p class="text-xs text-slate-500 text-center leading-relaxed">By sending this request you agree to our <a href="/privacy" class="text-brand-blue font-semibold hover:underline">Privacy Policy</a> and <a href="/terms" class="text-brand-blue font-semibold hover:underline">Terms</a>.</p>
@@ -524,7 +548,7 @@
  <h4 class="font-bold text-white uppercase tracking-wider mb-4 border-b border-slate-700 pb-2">Core Services</h4>
  <ul class="space-y-3"><li><a href="/services/house-washing" class="hover:text-brand-coral transition">House Washing</a></li><li><a href="/services/roof-washing" class="hover:text-brand-coral transition">Roof Washing</a></li><li><a href="/services/concrete-cleaning" class="hover:text-brand-coral transition">Concrete &amp; Driveway Cleaning</a></li><li><a href="/services/deck-staining" class="hover:text-brand-coral transition">Deck Cleaning &amp; Staining</a></li><li><a href="/services/window-cleaning" class="hover:text-brand-coral transition">Window Cleaning</a></li><li><a href="/services/commercial-building-cleaning" class="hover:text-brand-coral transition">Commercial Pressure Washing</a></li><li><a href="/services/pressure-washing" class="hover:text-brand-coral transition">Patio, Fence &amp; Exterior Surface Cleaning</a></li></ul>
  <h4 class="font-bold text-white uppercase tracking-wider mt-6 mb-3 border-b border-slate-700 pb-2">Hours</h4>
- <p class="text-slate-400">Open 7 days<br>Mon-Sun: 8:00 AM - 6:00 PM</p>
+ <p class="text-slate-400">Mon–Sat: 8:00 AM - 6:00 PM<br>Closed Sunday</p>
  </div>
  <div class="md:col-span-2">
  <h4 class="font-bold text-white uppercase tracking-wider mb-4 border-b border-slate-700 pb-2">Metro Atlanta Service Areas</h4>
@@ -551,7 +575,7 @@
  </div>
 </footer>
 <div class="sticky-call-bar md:hidden bg-brand-coral shadow-2xl">
- <a href="tel:+14042163444" class="flex items-center justify-center gap-2 text-white font-black uppercase tracking-wide text-sm py-4">&#128222; Call Now for a Free Quote — (404) 216-3444</a>
+ <a href="tel:+14042163444" class="sticky-call-link">&#128222; Call Now for a Free Quote <span class="sticky-call-phone">(404) 216-3444</span></a>
 </div>
 
 <script src="/js/tracking.js"></script>

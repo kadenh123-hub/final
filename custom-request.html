@@ -88,8 +88,7 @@
  "Wednesday",
  "Thursday",
  "Friday",
- "Saturday",
- "Sunday"
+ "Saturday"
  ],
  "opens": "08:00",
  "closes": "18:00"
@@ -124,7 +123,7 @@
  <div class="flex items-center gap-3 text-center sm:text-left">
  <a href="https://www.google.com/search?q=The%20Real%20Under%20Pressure&stick=H4sIAAAAAAAAAONgU1I1qDBLTUsytTBOTE5MSU02NzG3MqhITLEwNE1MM7YwMjG1sLRIXMQqHpKRqhCUmpijEJqXklqkEFCUWlxcWpQKAA5cgAFDAAAA#mpd=~18331988472432314647/customers/reviews" target="_blank" rel="noopener" class="hover:text-white">&#9733; 5.0 rated on Google</a>
  <span class="hidden sm:inline text-slate-500">|</span>
- <span class="hidden md:inline">Mon–Sun, 8 AM–6 PM</span>
+ <span class="hidden md:inline">Mon–Sat, 8 AM–6 PM</span>
  <span class="hidden sm:inline text-slate-500">|</span>
  <span class="text-brand-sky font-bold">Serving Metro Atlanta</span>
  </div>
@@ -224,7 +223,7 @@
 <main class="flex-1 py-16 bg-brand-light">
  <!-- Hidden form so Netlify's build bot detects this form and provisions an inbox for it.
  The visible form below submits to this same form name via JS (see js/main.js). -->
- <form name="custom-request" method="POST" action="/" data-netlify="true" netlify-honeypot="bot-field" hidden>
+ <form name="custom-request" method="POST" action="/" enctype="multipart/form-data" data-netlify="true" netlify-honeypot="bot-field" hidden>
  <input type="hidden" name="form-name" value="custom-request">
  <input type="text" name="fullName">
  <input type="email" name="email">
@@ -235,6 +234,14 @@
  <input type="text" name="referralSource">
  <textarea name="description"></textarea>
  <input type="text" name="source">
+ <input type="text" name="commercialProjectType">
+ <input type="text" name="buildingCount">
+ <input type="text" name="address">
+ <input type="file" name="projectPhotos" accept="image/*">
+ <input type="file" name="projectPhoto2" accept="image/*">
+ <input type="file" name="projectPhoto3" accept="image/*">
+ <input type="file" name="projectPhoto4" accept="image/*">
+ <input type="file" name="projectPhoto5" accept="image/*">
  <p>
  <label>Do not fill this out if you are human: <input name="bot-field" tabindex="-1" autocomplete="off"></label>
  </p>
@@ -310,6 +317,30 @@
  <p id="q-error-referral" class="hidden text-red-600 text-sm font-bold mt-2" role="alert">Please tell us where you found us.</p>
  </fieldset>
  <div>
+ <label for="c-address" class="block text-sm font-bold text-brand-navy mb-2">Property address</label>
+ <input type="text" id="c-address" autocomplete="street-address" class="w-full bg-slate-50 border border-slate-200 rounded p-4 text-slate-800 focus:border-brand-coral focus:outline-none">
+ </div>
+ <div id="c-commercial-fields" class="hidden space-y-4">
+ <div>
+ <label for="c-commercial-type" class="block text-sm font-bold text-brand-navy mb-2">Commercial project type</label>
+ <select id="c-commercial-type" class="w-full bg-slate-50 border border-slate-200 rounded p-4 text-slate-800 focus:border-brand-coral focus:outline-none">
+ <option value="">Select a project type</option>
+ <option value="Single building">Single building</option>
+ <option value="Large building">Large building</option>
+ <option value="Multiple buildings">Multiple buildings</option>
+ <option value="Parking lot">Parking lot</option>
+ <option value="Shopping center">Shopping center</option>
+ <option value="School or university">School or university</option>
+ <option value="Post-construction cleanup">Post-construction cleanup</option>
+ <option value="Square footage unknown">Square footage unknown</option>
+ </select>
+ </div>
+ <div>
+ <label for="c-building-count" class="block text-sm font-bold text-brand-navy mb-2">Number of buildings</label>
+ <input type="number" id="c-building-count" min="1" max="200" step="1" inputmode="numeric" class="w-full bg-slate-50 border border-slate-200 rounded p-4 text-slate-800 focus:border-brand-coral focus:outline-none">
+ </div>
+ </div>
+ <div>
  <label for="c-service" class="block text-sm font-bold text-brand-navy mb-2">Service requested <span class="text-brand-coral">*</span></label>
  <input type="text" id="c-service" maxlength="200" class="w-full bg-slate-50 border border-slate-200 rounded p-4 text-slate-800 focus:border-brand-coral focus:outline-none" placeholder="Fence, gutters, or the job that is not on the calculator">
  </div>
@@ -317,6 +348,13 @@
  <label for="c-description" class="block text-sm font-bold text-brand-navy mb-2">What do you need? <span class="text-brand-coral">*</span></label>
  <textarea id="c-description" class="q-text w-full bg-slate-50 border border-slate-200 rounded p-4 text-slate-800 focus:border-brand-coral focus:outline-none" maxlength="2000" placeholder="A fence, gutters, or anything else we should look at."></textarea>
  <p id="c-error-description" class="hidden text-red-600 text-sm font-bold mt-2" role="alert">Tell us what you need done.</p>
+ </div>
+ <div>
+ <label for="c-photos" class="block text-sm font-bold text-brand-navy mb-2">Project photos</label>
+ <input type="file" id="c-photos" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/*" multiple class="w-full text-sm text-slate-600">
+ <p class="q-photo-help">Optional. Up to 5 photos, 8 MB total. JPG, PNG, WEBP, or HEIC.</p>
+ <ul id="c-photo-list" class="q-photo-list hidden"></ul>
+ <p id="c-photo-error" class="q-photo-error hidden" role="alert"></p>
  </div>
  </div>
  <p class="text-xs text-slate-500 text-center leading-relaxed">By sending this request you agree to our <a href="/privacy" class="text-brand-blue font-semibold hover:underline">Privacy Policy</a> and <a href="/terms" class="text-brand-blue font-semibold hover:underline">Terms</a>.</p>
@@ -360,7 +398,7 @@
  <h4 class="font-bold text-white uppercase tracking-wider mb-4 border-b border-slate-700 pb-2">Core Services</h4>
  <ul class="space-y-3"><li><a href="/services/house-washing" class="hover:text-brand-coral transition">House Washing</a></li><li><a href="/services/roof-washing" class="hover:text-brand-coral transition">Roof Washing</a></li><li><a href="/services/concrete-cleaning" class="hover:text-brand-coral transition">Concrete &amp; Driveway Cleaning</a></li><li><a href="/services/deck-staining" class="hover:text-brand-coral transition">Deck Cleaning &amp; Staining</a></li><li><a href="/services/window-cleaning" class="hover:text-brand-coral transition">Window Cleaning</a></li><li><a href="/services/commercial-building-cleaning" class="hover:text-brand-coral transition">Commercial Pressure Washing</a></li><li><a href="/services/pressure-washing" class="hover:text-brand-coral transition">Patio, Fence &amp; Exterior Surface Cleaning</a></li></ul>
  <h4 class="font-bold text-white uppercase tracking-wider mt-6 mb-3 border-b border-slate-700 pb-2">Hours</h4>
- <p class="text-slate-400">Open 7 days<br>Mon-Sun: 8:00 AM - 6:00 PM</p>
+ <p class="text-slate-400">Mon–Sat: 8:00 AM - 6:00 PM<br>Closed Sunday</p>
  </div>
  <div class="md:col-span-2">
  <h4 class="font-bold text-white uppercase tracking-wider mb-4 border-b border-slate-700 pb-2">Metro Atlanta Service Areas</h4>
@@ -387,7 +425,7 @@
  </div>
 </footer>
 <div class="sticky-call-bar md:hidden bg-brand-coral shadow-2xl">
- <a href="tel:+14042163444" class="flex items-center justify-center gap-2 text-white font-black uppercase tracking-wide text-sm py-4">&#128222; Call Now for a Free Quote — (404) 216-3444</a>
+ <a href="tel:+14042163444" class="sticky-call-link">&#128222; Call Now for a Free Quote <span class="sticky-call-phone">(404) 216-3444</span></a>
 </div>
 
 <script src="/js/tracking.js"></script>

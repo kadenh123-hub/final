@@ -232,8 +232,83 @@ function currentPath() {
 
 // Leads submit to Netlify Forms (form name "quote-request", declared in quote.html).
 // Submissions land in Netlify dashboard -> Forms. Turn on email notifications there.
+// Netlify stores one file per named field, so each photo uses its own field name.
+const PHOTO_FIELD_NAMES = ['projectPhotos', 'projectPhoto2', 'projectPhoto3', 'projectPhoto4', 'projectPhoto5'];
+const PHOTO_MAX_COUNT = 5;
+const PHOTO_MAX_TOTAL_BYTES = 8 * 1024 * 1024;
+const PHOTO_MAX_FILE_BYTES = 8 * 1024 * 1024;
+const COMMERCIAL_CUSTOM_TYPES = [
+  'Large building',
+  'Multiple buildings',
+  'Parking lot',
+  'Shopping center',
+  'School or university',
+  'Post-construction cleanup',
+  'Square footage unknown',
+];
+
 function encodeFormData(data) {
   return Object.keys(data).map((k) => encodeURIComponent(k) + '=' + encodeURIComponent(data[k] == null ? '' : data[k])).join('&');
+}
+
+function formatBytes(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+}
+
+function validatePhotoFiles(fileList) {
+  const files = Array.from(fileList || []);
+  if (!files.length) return { files: [], error: '' };
+  if (files.length > PHOTO_MAX_COUNT) {
+    return { files, error: 'Please attach no more than ' + PHOTO_MAX_COUNT + ' photos.' };
+  }
+  let total = 0;
+  for (const file of files) {
+    const type = String(file.type || '').toLowerCase();
+    const name = String(file.name || '').toLowerCase();
+    const imageLike = type.startsWith('image/') || /\.(jpe?g|png|webp|heic|heif|gif)$/.test(name);
+    if (!imageLike) {
+      return { files, error: file.name + ' is not a photo. Attach JPG, PNG, WEBP, or HEIC files.' };
+    }
+    if (file.size > PHOTO_MAX_FILE_BYTES) {
+      return { files, error: file.name + ' is ' + formatBytes(file.size) + '. Each photo must be 8 MB or smaller.' };
+    }
+    total += file.size;
+  }
+  if (total > PHOTO_MAX_TOTAL_BYTES) {
+    return { files, error: 'Those photos total ' + formatBytes(total) + '. Please keep the combined size at 8 MB or less.' };
+  }
+  return { files, error: '' };
+}
+
+function renderPhotoSelection(input, listId, errorId) {
+  const list = document.getElementById(listId);
+  const errorEl = document.getElementById(errorId);
+  const result = validatePhotoFiles(input && input.files);
+  if (list) {
+    list.innerHTML = '';
+    result.files.forEach((file) => {
+      const item = document.createElement('li');
+      item.textContent = file.name + ' (' + formatBytes(file.size) + ')';
+      list.appendChild(item);
+    });
+    list.classList.toggle('hidden', result.files.length === 0);
+  }
+  if (errorEl) {
+    errorEl.textContent = result.error;
+    errorEl.classList.toggle('hidden', !result.error);
+  }
+  if (input) input.setAttribute('aria-invalid', result.error ? 'true' : 'false');
+  return result;
+}
+
+function setupPhotoInput(inputId, listId, errorId) {
+  const input = document.getElementById(inputId);
+  if (!input) return;
+  input.addEventListener('change', () => {
+    renderPhotoSelection(input, listId, errorId);
+  });
 }
 
 async function postNetlifyForm(fields, files) {
@@ -241,11 +316,24 @@ async function postNetlifyForm(fields, files) {
   Object.keys(fields).forEach((key) => {
     body.append(key, fields[key] == null ? '' : String(fields[key]));
   });
-  if (files && files.length) {
-    Array.from(files).forEach((file) => body.append('projectPhotos', file, file.name));
+  const photoCheck = validatePhotoFiles(files);
+  if (photoCheck.error) throw new Error(photoCheck.error);
+  photoCheck.files.forEach((file, index) => {
+    body.append(PHOTO_FIELD_NAMES[index], file, file.name);
+  });
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 30000);
+  let response;
+  try {
+    response = await fetch('/', { method: 'POST', body, signal: controller.signal });
+  } catch (err) {
+    if (err && err.name === 'AbortError') throw new Error('Form submission timed out');
+    throw err;
+  } finally {
+    clearTimeout(timer);
   }
-  const response = await fetch('/', { method: 'POST', body });
   if (!response.ok) throw new Error('Form submission failed (' + response.status + ')');
+  return response;
 }
 
 // Most rates are dollars per sq ft. Window Cleaning is dollars per window.
@@ -268,7 +356,10 @@ const DEFAULT_QUOTE_RATE = { min: 0.15, max: 0.25 };
 const JOB_MINIMUM = 200;
 const SQFT_MIN = 500;
 const SQFT_MAX = 6000;
+const COMMERCIAL_SQFT_MAX = 250000;
 const SQFT_STEP = 100;
+const WINDOW_MAX = 90;
+const COMMERCIAL_WINDOW_MAX = 2000;
 
 function roundRate(quantity, rate) {
   const hundredths = Math.round(rate * 100);
@@ -367,19 +458,45 @@ function typedQuantity(input) {
   return n;
 }
 
+function isCommercialProperty() {
+  return selectedProperty('q-property') === 'Commercial';
+}
+
+function commercialProjectType() {
+  const picked = document.querySelector('input[name="q-commercial-type"]:checked');
+  return picked ? picked.value : '';
+}
+
+function commercialNeedsCustomEstimate(items) {
+  if (!isCommercialProperty()) return false;
+  const type = commercialProjectType();
+  if (COMMERCIAL_CUSTOM_TYPES.indexOf(type) !== -1) return true;
+  return (items || []).some((item) => {
+    if (item.unpriced) return true;
+    if (item.unit === 'windows') return item.quantity > WINDOW_MAX;
+    return item.quantity > SQFT_MAX;
+  });
+}
+
 function quantityBounds(input) {
   const attr = (name) => (input.getAttribute ? input.getAttribute(name) : null);
   const unit = attr('data-unit') || 'sqft';
   const minAttr = attr('data-min');
   const maxAttr = attr('data-max');
   const stepAttr = attr('data-step');
+  const commercial = isCommercialProperty();
   const fallback = unit === 'windows'
-    ? { min: 10, max: 90, step: 1 }
-    : { min: SQFT_MIN, max: SQFT_MAX, step: SQFT_STEP };
+    ? { min: 10, max: commercial ? COMMERCIAL_WINDOW_MAX : WINDOW_MAX, step: 1 }
+    : { min: SQFT_MIN, max: commercial ? COMMERCIAL_SQFT_MAX : SQFT_MAX, step: SQFT_STEP };
+  let max = maxAttr == null ? fallback.max : Number(maxAttr);
+  if (commercial && unit === 'sqft') max = Math.max(max, COMMERCIAL_SQFT_MAX);
+  if (commercial && unit === 'windows') max = Math.max(max, COMMERCIAL_WINDOW_MAX);
+  if (!commercial && unit === 'sqft') max = Math.min(max, SQFT_MAX);
+  if (!commercial && unit === 'windows') max = Math.min(max, WINDOW_MAX);
   return {
     unit,
     min: minAttr == null ? fallback.min : Number(minAttr),
-    max: maxAttr == null ? fallback.max : Number(maxAttr),
+    max,
     step: stepAttr == null ? fallback.step : Number(stepAttr),
   };
 }
@@ -443,6 +560,7 @@ function collectServices() {
       items.push({
         name: check.value,
         quantity: result.value,
+        unit: result.unit,
         screens,
         unpriced: false,
       });
@@ -504,6 +622,25 @@ function setupQuoteForm() {
     const radio = document.querySelector('input[name="q-property"][value="' + value + '"]');
     if (radio) radio.checked = true;
   }
+  const syncCommercialPanel = () => {
+    const panel = document.getElementById('q-commercial-panel');
+    if (panel) panel.classList.toggle('hidden', !isCommercialProperty());
+    document.querySelectorAll('.q-sqft-input').forEach((input) => {
+      const bounds = quantityBounds(input);
+      input.setAttribute('max', String(bounds.max));
+      input.setAttribute('data-max', String(bounds.max));
+    });
+  };
+  document.querySelectorAll('input[name="q-property"]').forEach((radio) => {
+    radio.addEventListener('change', () => {
+      syncCommercialPanel();
+      setStep1Error('');
+    });
+  });
+  document.querySelectorAll('input[name="q-commercial-type"]').forEach((radio) => {
+    radio.addEventListener('change', () => setStep1Error(''));
+  });
+  syncCommercialPanel();
   document.querySelectorAll('.q-check').forEach((check) => {
     syncServiceCard(check);
     check.addEventListener('change', () => {
@@ -511,10 +648,14 @@ function setupQuoteForm() {
       setStep1Error('');
       if (check.checked && check.value === 'Commercial Building Cleaning' && !document.querySelector('input[name="q-property"]:checked')) {
         const commercial = document.querySelector('input[name="q-property"][value="Commercial"]');
-        if (commercial) commercial.checked = true;
+        if (commercial) {
+          commercial.checked = true;
+          syncCommercialPanel();
+        }
       }
     });
   });
+  setupPhotoInput('q-photos', 'q-photo-list', 'q-photo-error');
   document.querySelectorAll('.q-step').forEach((btn) => {
     btn.addEventListener('click', () => {
       const wrap = btn.closest('.q-stepper');
@@ -599,6 +740,10 @@ function validateStep1() {
     setStep1Error('Choose residential or commercial.');
     return;
   }
+  if (isCommercialProperty() && !commercialProjectType()) {
+    setStep1Error('Choose the commercial project type.');
+    return;
+  }
   const collected = collectServices();
   if (collected.empty) {
     setStep1Error('Please select at least one service.');
@@ -634,6 +779,8 @@ async function submitQuote() {
   const notes = notesEl ? notesEl.value.trim() : '';
   const submitError = document.getElementById('q-error-submit');
   if (submitError) submitError.classList.add('hidden');
+  const photoCheck = renderPhotoSelection(photoEl, 'q-photo-list', 'q-photo-error');
+  if (photoCheck.error) return;
   const contactOk = Boolean(n && e && p && c && address && e.includes('@'));
   const referral = readReferral();
   const referralError = document.getElementById('q-error-referral');
@@ -650,14 +797,27 @@ async function submitQuote() {
     return;
   }
 
-  const pricedItems = collected.items.filter((item) => !item.unpriced);
-  const unpricedItems = collected.items.filter((item) => item.unpriced);
+  const customCommercial = commercialNeedsCustomEstimate(collected.items);
+  const pricedItems = customCommercial ? [] : collected.items.filter((item) => !item.unpriced);
+  const unpricedItems = customCommercial
+    ? collected.items.map((item) => Object.assign({}, item, { unpriced: true }))
+    : collected.items.filter((item) => item.unpriced);
   const serviceBreakdown = pricedItems.map((item) => priceLine(item.name, item.quantity, { screens: item.screens }));
   const hasPrices = serviceBreakdown.length > 0;
   const job = hasPrices ? priceJob(serviceBreakdown) : null;
   const estimatedPriceRange = hasPrices ? formatJobTotal(job) : 'Custom estimate';
-  const priceBreakdown = serviceBreakdown.map((s) => `${s.name} (${formatQuantityDetail(s)}): ${formatRange(s.minPrice, s.maxPrice)}`).concat(unpricedItems.map((item) => item.name + ': size not provided')).join(' | ');
-  const squareFootage = serviceBreakdown.map((s) => formatQuantityField(s)).concat(unpricedItems.map((item) => item.name + ': size not provided')).join('; ');
+  const projectTypeDetail = commercialProjectType();
+  const buildingCountEl = document.getElementById('q-building-count');
+  const buildingCount = buildingCountEl ? buildingCountEl.value.trim() : '';
+  const describeUnpriced = (item) => {
+    if (item.quantity == null) return item.name + ': size not provided';
+    if (item.unit === 'windows' || item.name === 'Window Cleaning') {
+      return item.name + ': ' + item.quantity + ' windows, custom estimate';
+    }
+    return item.name + ': ' + item.quantity + ' sq ft, custom estimate';
+  };
+  const priceBreakdown = serviceBreakdown.map((s) => `${s.name} (${formatQuantityDetail(s)}): ${formatRange(s.minPrice, s.maxPrice)}`).concat(unpricedItems.map(describeUnpriced)).join(' | ');
+  const squareFootage = serviceBreakdown.map((s) => formatQuantityField(s)).concat(unpricedItems.map(describeUnpriced)).join('; ');
   const windowItem = collected.items.find((item) => item.name === 'Window Cleaning');
   const windowScreens = windowItem ? (windowItem.screens ? 'Yes' : 'No') : 'N/A';
   const propertyType = selectedProperty('q-property');
@@ -678,6 +838,8 @@ async function submitQuote() {
     priceBreakdown,
     address,
     notes,
+    commercialProjectType: projectTypeDetail,
+    buildingCount,
     source: "Website Instant Quote Funnel",
   };
 
@@ -703,13 +865,24 @@ async function submitQuote() {
       <span class="text-sm font-semibold text-slate-700">${s.name}<span class="block text-xs font-semibold text-slate-500">${formatQuantityDetail(s)}</span></span>
       <span class="q-line-price text-sm font-bold text-brand-navy">${formatRange(s.minPrice, s.maxPrice)}</span>
     </div>`).join('');
-  const unpricedHtml = unpricedItems.map((item) => `
+  const unpricedHtml = unpricedItems.map((item) => {
+    const detail = item.quantity == null
+      ? 'Size not provided'
+      : (item.unit === 'windows' || item.name === 'Window Cleaning'
+        ? item.quantity.toLocaleString('en-US') + ' windows'
+        : item.quantity.toLocaleString('en-US') + ' sq ft');
+    return `
     <div class="q-line py-2 border-b border-slate-100">
-      <span class="text-sm font-semibold text-slate-700">${item.name}<span class="block text-xs font-semibold text-slate-500">Size not provided</span></span>
+      <span class="text-sm font-semibold text-slate-700">${item.name}<span class="block text-xs font-semibold text-slate-500">${detail}</span></span>
       <span class="q-line-price text-sm font-bold text-brand-navy">Custom</span>
-    </div>`).join('');
+    </div>`;
+  }).join('');
   breakdownEl.innerHTML = pricedHtml + unpricedHtml;
-  document.getElementById('res-sqft').innerText = serviceBreakdown.map((s) => formatQuantitySummary(s)).concat(unpricedItems.map((item) => item.name + ': size not provided')).join('\n');
+  document.getElementById('res-sqft').innerText = serviceBreakdown.map((s) => formatQuantitySummary(s)).concat(unpricedItems.map((item) => {
+    if (item.quantity == null) return item.name + ': size not provided';
+    if (item.unit === 'windows' || item.name === 'Window Cleaning') return item.name + ': ' + item.quantity.toLocaleString('en-US') + ' windows';
+    return item.name + ': ' + item.quantity.toLocaleString('en-US') + ' SQ FT';
+  })).join('\n');
   document.getElementById('res-price').innerText = estimatedPriceRange;
   const minimumEl = document.getElementById('res-minimum');
   if (minimumEl) {
@@ -768,6 +941,21 @@ function setupCustomRequest() {
   });
   const description = document.getElementById('c-description');
   if (description) description.addEventListener('input', () => hide('c-error-description'));
+  const syncCommercialFields = () => {
+    const fields = document.getElementById('c-commercial-fields');
+    if (fields) fields.classList.toggle('hidden', selectedProperty('c-property') !== 'Commercial');
+  };
+  document.querySelectorAll('input[name="c-property"]').forEach((radio) => {
+    radio.addEventListener('change', syncCommercialFields);
+  });
+  const preset = new URLSearchParams(window.location.search).get('property');
+  if (preset === 'commercial' || preset === 'residential') {
+    const value = preset === 'commercial' ? 'Commercial' : 'Residential';
+    const radio = document.querySelector('input[name="c-property"][value="' + value + '"]');
+    if (radio) radio.checked = true;
+  }
+  syncCommercialFields();
+  setupPhotoInput('c-photos', 'c-photo-list', 'c-photo-error');
 }
 
 async function submitCustomRequest() {
@@ -786,6 +974,12 @@ async function submitCustomRequest() {
   const propertyType = selectedProperty('c-property');
   const submitError = document.getElementById('c-error-submit');
   if (submitError) submitError.classList.add('hidden');
+  const photoEl = document.getElementById('c-photos');
+  const photoCheck = renderPhotoSelection(photoEl, 'c-photo-list', 'c-photo-error');
+  if (photoCheck.error) return;
+  const addressEl = document.getElementById('c-address');
+  const typeEl = document.getElementById('c-commercial-type');
+  const buildingEl = document.getElementById('c-building-count');
   const contactOk = Boolean(n && e && p && c && propertyType && serviceRequested && e.includes('@'));
   const referral = readReferral();
   const descriptionOk = description.length > 0;
@@ -807,6 +1001,9 @@ async function submitCustomRequest() {
     serviceRequested,
     referralSource: referral,
     description,
+    address: addressEl ? addressEl.value.trim() : '',
+    commercialProjectType: typeEl ? typeEl.value : '',
+    buildingCount: buildingEl ? buildingEl.value.trim() : '',
     source: "Website Custom Request",
   };
 
@@ -815,7 +1012,7 @@ async function submitCustomRequest() {
   btn.disabled = true;
   btn.innerHTML = '<span>Sending your request...</span>';
   try {
-    await postNetlifyForm(payload, null);
+    await postNetlifyForm(payload, photoEl ? photoEl.files : null);
   } catch (err) {
     console.warn('Lead capture: the custom request could not be submitted.', err);
     if (submitError) submitError.classList.remove('hidden');
