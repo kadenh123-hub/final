@@ -110,6 +110,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setupQuoteForm();
   setupReferral();
   setupCustomRequest();
+  setupReviewsCarousel();
 });
 
 const SERVICE_CITIES = [
@@ -1039,4 +1040,254 @@ async function submitCustomRequest() {
     });
   }
   window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function setupReviewsCarousel() {
+  const root = document.querySelector('[data-reviews-carousel]');
+  if (!root) return;
+
+  const viewport = root.querySelector('.reviews-carousel-viewport');
+  const track = root.querySelector('.reviews-carousel-track');
+  const slides = Array.from(track ? track.querySelectorAll('.review-card') : []);
+  const prevBtn = root.querySelector('[data-carousel-prev]');
+  const nextBtn = root.querySelector('[data-carousel-next]');
+  const dotsWrap = root.querySelector('.reviews-carousel-dots');
+  const status = root.querySelector('.reviews-carousel-status');
+  if (!viewport || !track || !slides.length || !prevBtn || !nextBtn || !dotsWrap) return;
+
+  const AUTO_MS = 6500;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let page = 0;
+  let perView = 1;
+  let timer = null;
+  let hovering = false;
+  let focused = false;
+  let pointerId = null;
+  let startX = 0;
+  let startY = 0;
+  let dragging = false;
+  let swiped = false;
+  let heightTimer = null;
+  let keyboardNav = false;
+
+  const gapPx = () => {
+    const styles = window.getComputedStyle(track);
+    return parseFloat(styles.columnGap || styles.gap) || 16;
+  };
+
+  const getPerView = () => {
+    if (window.matchMedia('(min-width: 1024px)').matches) return 3;
+    if (window.matchMedia('(min-width: 768px)').matches) return 2;
+    return 1;
+  };
+
+  const pageCount = () => Math.max(1, Math.ceil(slides.length / perView));
+
+  const startIndex = (pageIndex) => {
+    const maxStart = Math.max(0, slides.length - perView);
+    return Math.min(pageIndex * perView, maxStart);
+  };
+
+  const stopTimer = () => {
+    if (timer) {
+      window.clearInterval(timer);
+      timer = null;
+    }
+  };
+
+  const canAutoplay = () => !reduceMotion.matches && !hovering && !focused && !document.hidden && !dragging;
+
+  const startTimer = () => {
+    stopTimer();
+    if (!canAutoplay()) return;
+    timer = window.setInterval(() => {
+      goTo(page + 1);
+    }, AUTO_MS);
+  };
+
+  const renderDots = () => {
+    const count = pageCount();
+    dotsWrap.replaceChildren();
+    for (let i = 0; i < count; i += 1) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'reviews-carousel-dot';
+      btn.setAttribute('aria-label', 'Show review page ' + (i + 1) + ' of ' + count);
+      btn.addEventListener('click', () => goTo(i, true));
+      dotsWrap.appendChild(btn);
+    }
+  };
+
+  const updateUi = () => {
+    const start = startIndex(page);
+    const end = Math.min(slides.length, start + perView);
+    slides.forEach((slide, i) => {
+      const visible = i >= start && i < end;
+      slide.setAttribute('aria-hidden', visible ? 'false' : 'true');
+      if (visible) slide.removeAttribute('inert');
+      else slide.setAttribute('inert', '');
+    });
+    Array.from(dotsWrap.children).forEach((dot, i) => {
+      const active = i === page;
+      dot.classList.toggle('is-active', active);
+      dot.setAttribute('aria-current', active ? 'true' : 'false');
+    });
+    if (status) {
+      status.textContent = start + 1 === end
+        ? 'Showing review ' + end + ' of ' + slides.length
+        : 'Showing reviews ' + (start + 1) + ' to ' + end + ' of ' + slides.length;
+    }
+  };
+
+  const pageHeight = (pageIndex) => {
+    viewport.style.height = 'auto';
+    slides.forEach((slide) => {
+      slide.style.minHeight = '';
+    });
+    const start = startIndex(pageIndex);
+    const end = Math.min(slides.length, start + perView);
+    let maxHeight = 0;
+    for (let i = start; i < end; i += 1) {
+      maxHeight = Math.max(maxHeight, slides[i].offsetHeight);
+    }
+    return maxHeight;
+  };
+
+  const applyPageHeight = (pageIndex) => {
+    const maxHeight = pageHeight(pageIndex);
+    const start = startIndex(pageIndex);
+    const end = Math.min(slides.length, start + perView);
+    slides.forEach((slide) => {
+      slide.style.minHeight = '';
+    });
+    for (let i = start; i < end; i += 1) {
+      slides[i].style.minHeight = maxHeight + 'px';
+    }
+    viewport.style.height = maxHeight + 'px';
+  };
+
+  const goTo = (nextPage, user) => {
+    const count = pageCount();
+    const fromPage = page;
+    page = ((nextPage % count) + count) % count;
+    const gap = gapPx();
+    const cardWidth = slides[0].getBoundingClientRect().width;
+    const offset = startIndex(page) * (cardWidth + gap);
+    const nextHeight = Math.max(pageHeight(fromPage), pageHeight(page));
+    viewport.style.height = nextHeight + 'px';
+    track.style.transition = reduceMotion.matches ? 'none' : 'transform 0.45s ease';
+    track.style.transform = 'translateX(' + (-offset) + 'px)';
+    updateUi();
+    if (heightTimer) window.clearTimeout(heightTimer);
+    heightTimer = window.setTimeout(() => applyPageHeight(page), reduceMotion.matches ? 0 : 460);
+    if (user) startTimer();
+  };
+
+  const layout = () => {
+    const nextPerView = getPerView();
+    const perViewChanged = nextPerView !== perView;
+    perView = nextPerView;
+    if (page >= pageCount()) page = pageCount() - 1;
+    const gap = gapPx();
+    const cardWidth = Math.max(0, (viewport.clientWidth - gap * (perView - 1)) / perView);
+    slides.forEach((slide) => {
+      slide.style.flex = '0 0 ' + cardWidth + 'px';
+      slide.style.width = cardWidth + 'px';
+      slide.style.minHeight = '';
+    });
+    if (perViewChanged || dotsWrap.children.length !== pageCount()) renderDots();
+    applyPageHeight(page);
+    goTo(page);
+  };
+
+  prevBtn.addEventListener('click', () => goTo(page - 1, true));
+  nextBtn.addEventListener('click', () => goTo(page + 1, true));
+
+  root.addEventListener('mouseenter', () => {
+    hovering = true;
+    stopTimer();
+  });
+  root.addEventListener('mouseleave', () => {
+    hovering = false;
+    startTimer();
+  });
+  root.addEventListener('pointerdown', () => {
+    keyboardNav = false;
+  });
+  root.addEventListener('keydown', () => {
+    keyboardNav = true;
+  });
+  root.addEventListener('focusin', () => {
+    if (!keyboardNav) return;
+    focused = true;
+    stopTimer();
+  });
+  root.addEventListener('focusout', (event) => {
+    if (!root.contains(event.relatedTarget)) {
+      focused = false;
+      startTimer();
+    }
+  });
+  root.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      goTo(page - 1, true);
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      goTo(page + 1, true);
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      goTo(0, true);
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      goTo(pageCount() - 1, true);
+    }
+  });
+
+  viewport.addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    pointerId = event.pointerId;
+    startX = event.clientX;
+    startY = event.clientY;
+    dragging = true;
+    swiped = false;
+    stopTimer();
+  });
+  viewport.addEventListener('pointermove', (event) => {
+    if (!dragging || event.pointerId !== pointerId) return;
+    const dx = event.clientX - startX;
+    const dy = event.clientY - startY;
+    if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)) swiped = true;
+  });
+  const endSwipe = (event) => {
+    if (!dragging || (event && event.pointerId !== pointerId)) return;
+    dragging = false;
+    const dx = (event ? event.clientX : startX) - startX;
+    if (swiped && Math.abs(dx) > 40) goTo(dx < 0 ? page + 1 : page - 1, true);
+    else startTimer();
+    pointerId = null;
+  };
+  viewport.addEventListener('pointerup', endSwipe);
+  viewport.addEventListener('pointercancel', endSwipe);
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopTimer();
+    else startTimer();
+  });
+  const onMotionChange = () => {
+    if (reduceMotion.matches) stopTimer();
+    else startTimer();
+    goTo(page);
+  };
+  if (reduceMotion.addEventListener) reduceMotion.addEventListener('change', onMotionChange);
+  else if (reduceMotion.addListener) reduceMotion.addListener(onMotionChange);
+
+  let resizeTimer = null;
+  window.addEventListener('resize', () => {
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(layout, 120);
+  });
+
+  layout();
+  startTimer();
 }
