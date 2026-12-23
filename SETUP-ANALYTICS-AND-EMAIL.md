@@ -35,7 +35,7 @@ Netlify already stores `quote-request` and `custom-request` submissions and can 
 
 | Variable | Purpose |
 | --- | --- |
-| `GMAIL_USER` | Gmail address used to sign in to SMTP and as the From/Reply-To address |
+| `GMAIL_USER` | Gmail address used to sign in to SMTP and as the From address |
 | `GMAIL_APP_PASSWORD` | Google app password for that Gmail account. This is not the normal Gmail login password. |
 
 Optional:
@@ -43,6 +43,7 @@ Optional:
 | Variable | Purpose |
 | --- | --- |
 | `GMAIL_FROM_NAME` | Friendly From name. Defaults to `Under Pressure`. |
+| `GMAIL_REPLY_TO` | Inbox that receives customer replies and photo attachments. Defaults to `Kadenhus@gmail.com`. |
 
 If `GMAIL_USER` or `GMAIL_APP_PASSWORD` is empty, the function logs a skip and returns. It does not throw, and it does not change Netlify's own notification.
 
@@ -52,6 +53,9 @@ Create the app password in the Google Account that will send the mail: Google Ac
 netlify env:set GMAIL_USER "you@gmail.com" --scope functions
 netlify env:set GMAIL_APP_PASSWORD "xxxx xxxx xxxx xxxx" --scope functions
 netlify env:set GMAIL_FROM_NAME "Under Pressure" --scope functions
+netlify env:set GMAIL_REPLY_TO "Kadenhus@gmail.com" --scope functions
 ```
+
+The confirmation email uses the residential or commercial template, includes a plain-text fallback, and loads the logo from the current Netlify site URL so Gmail can fetch it before the production domain is connected.
 
 Do not put the Gmail address password or app password in git.
