@@ -19,26 +19,6 @@ const SERVICE_LABELS = {
   "Pressure Washing": "Patio, Fence & Exterior Surface Cleaning",
 };
 
-const RESIDENTIAL_CROSS_SELL = {
-  "House Washing": ["Concrete & Driveway Cleaning", "Roof Washing", "Window Cleaning"],
-  "Roof Washing": ["House Washing", "Concrete & Driveway Cleaning"],
-  "Concrete Cleaning": ["House Washing", "Patio, Fence & Exterior Surface Cleaning"],
-  "Deck Staining": ["House Washing", "Patio, Fence & Exterior Surface Cleaning"],
-  "Window Cleaning": ["House Washing", "Concrete & Driveway Cleaning"],
-  "Pressure Washing": ["Concrete & Driveway Cleaning", "House Washing"],
-  "Commercial Building Cleaning": ["Concrete & Driveway Cleaning", "Window Cleaning"],
-};
-
-const COMMERCIAL_CROSS_SELL = {
-  "Commercial Building Cleaning": ["Concrete & Driveway Cleaning", "Window Cleaning", "recurring exterior maintenance"],
-  "Concrete Cleaning": ["Commercial Pressure Washing", "Patio, Fence & Exterior Surface Cleaning"],
-  "Window Cleaning": ["Commercial Pressure Washing", "Concrete & Driveway Cleaning"],
-  "Pressure Washing": ["Commercial Pressure Washing", "Concrete & Driveway Cleaning"],
-  "House Washing": ["Commercial Pressure Washing", "Concrete & Driveway Cleaning"],
-  "Roof Washing": ["Commercial Pressure Washing", "Concrete & Driveway Cleaning"],
-  "Deck Staining": ["Commercial Pressure Washing", "Concrete & Driveway Cleaning"],
-};
-
 export function escapeHtml(value) {
   return String(value)
     .replace(/&/g, "&amp;")
@@ -134,34 +114,6 @@ function summaryRows(formName, data) {
   return rows;
 }
 
-function crossSellSuggestions(data, commercial, custom) {
-  const keys = serviceKeys(data, custom);
-  const selectedLabels = new Set(keys.map((key) => SERVICE_LABELS[key] || key));
-  const map = commercial ? COMMERCIAL_CROSS_SELL : RESIDENTIAL_CROSS_SELL;
-  const suggestions = [];
-  keys.forEach((key) => {
-    (map[key] || []).forEach((item) => {
-      if (!selectedLabels.has(item) && !suggestions.includes(item)) suggestions.push(item);
-    });
-  });
-  return suggestions.slice(0, 3);
-}
-
-function crossSellText(suggestions, commercial) {
-  if (!suggestions.length) {
-    return commercial
-      ? "If the property needs other exterior cleaning or recurring maintenance, reply and we can include that in the proposal."
-      : "If there are other areas you would like addressed, reply and let us know. Combining exterior cleaning services can often be more convenient than scheduling separate visits.";
-  }
-  const list = suggestions.length === 1
-    ? suggestions[0]
-    : suggestions.slice(0, -1).join(", ") + " and " + suggestions[suggestions.length - 1];
-  if (commercial) {
-    return "If it would help, we can also look at " + list + " for this property.";
-  }
-  return "If it would help, we can also include " + list + " while we are at the house.";
-}
-
 export function buildConfirmationEmail(formName, data, envGet, replyTo) {
   const commercial = isCommercial(data);
   const custom = isCustomRequest(formName, data);
@@ -169,7 +121,6 @@ export function buildConfirmationEmail(formName, data, envGet, replyTo) {
   const greeting = name ? "Hi " + name + "," : "Hello,";
   const estimate = preliminaryEstimate(data);
   const rows = summaryRows(formName, data);
-  const suggestions = crossSellSuggestions(data, commercial, custom);
   const logoUrl = siteOrigin(envGet) + "/images/logo.png";
   const subject = commercial
     ? "Your Commercial Service Request | Under Pressure"
@@ -195,7 +146,6 @@ export function buildConfirmationEmail(formName, data, envGet, replyTo) {
   const ctaBody = commercial
     ? "If you have photographs, site plans, or notes about building size, concrete areas, access, or scheduling, reply to this email and attach them. That helps us understand the property before we prepare a proposal."
     : "Have a few photos of the areas you'd like cleaned? Reply to this email and attach them. This helps our team understand the project and prepare a more accurate estimate.";
-  const crossSell = crossSellText(suggestions, commercial);
   const close = commercial
     ? "You can also call (404) 216-3444 or reply to this email if you would like to discuss the property."
     : "If you have questions, call (404) 216-3444 or reply to this email. We are happy to help.";
@@ -215,8 +165,6 @@ export function buildConfirmationEmail(formName, data, envGet, replyTo) {
   textLines.push("");
   textLines.push(ctaTitle);
   textLines.push(ctaBody);
-  textLines.push("");
-  textLines.push(crossSell);
   textLines.push("");
   textLines.push(close);
   textLines.push("");
@@ -257,8 +205,7 @@ export function buildConfirmationEmail(formName, data, envGet, replyTo) {
     "<p style=\"margin:0 0 14px 0;color:" + TEXT + ";font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;\">" + escapeHtml(ctaBody) + "</p>" +
     "<a href=\"mailto:" + escapeHtml(replyTo || "Kadenhus@gmail.com") + "?subject=" + encodeURIComponent("Photos for my Under Pressure request") + "\" style=\"display:inline-block;background:" + SAGE + ";color:#ffffff;text-decoration:none;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.2;padding:12px 16px;border-radius:4px;\">Reply with photos</a>" +
     "</td></tr></table>" +
-    "<p style=\"margin:22px 0 0 0;color:" + TEXT + ";font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;\">" + escapeHtml(crossSell) + "</p>" +
-    "<p style=\"margin:14px 0 0 0;color:" + TEXT + ";font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;\">" + escapeHtml(close) + "</p>" +
+    "<p style=\"margin:22px 0 0 0;color:" + TEXT + ";font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;\">" + escapeHtml(close) + "</p>" +
     "</td></tr>" +
     "<tr><td style=\"padding:20px 28px 24px 28px;background:" + NAVY + ";\">" +
     "<p style=\"margin:0 0 4px 0;color:#ffffff;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.45;\">Under Pressure</p>" +
