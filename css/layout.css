@@ -902,6 +902,11 @@ textarea.q-text {
   }
 }
 
+/* Spacing utilities that the compiled stylesheet never emitted.
+   Homepage commercial group uses mt-16; services hub uses pb-16. */
+.mt-16 { margin-top: 4rem; }
+.pb-16 { padding-bottom: 4rem; }
+
 /* Photo frames that the compiled stylesheet never emitted. */
 .h-44 { height: 11rem; }
 .h-72 { height: 18rem; }
