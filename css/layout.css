@@ -849,7 +849,7 @@ textarea.q-text {
 .area-card img[src*="walk-after"] { object-position: center 58%; }
 .area-card img[src*="crew-driveway"] { object-position: center 36%; }
 .area-card img[src*="walkway"] { object-position: center 42%; }
-.area-card img[src*="peachtree-corners-crew"] { object-position: center 24%; }
+.area-card img[src*="peachtree-corners-crew"] { object-position: center 0%; }
 .area-card img[src*="roswell-brick-walk-ba"] { object-position: center 55%; }
 .area-card img[src*="sandy-springs-flagstone-ba"] { object-position: center 52%; }
 .area-card img[src*="buckhead-bluestone-ba"] { object-position: center 52%; }
