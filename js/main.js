@@ -388,13 +388,6 @@ function priceLine(name, quantity, options) {
   };
 }
 
-function windowRateLabel(screens) {
-  const rate = rateFor('Window Cleaning');
-  const min = screens ? rate.screensMin : rate.min;
-  const max = screens ? rate.screensMax : rate.max;
-  return '$' + min + '-$' + max + ' per window';
-}
-
 function formatQuantity(line) {
   const n = line.quantity.toLocaleString('en-US');
   if (line.unit === 'windows') return n + (line.quantity === 1 ? ' window' : ' windows');
@@ -405,7 +398,7 @@ function formatQuantityDetail(line) {
   const quantity = formatQuantity(line);
   if (line.unit !== 'windows') return quantity;
   const screens = line.screens ? 'screens yes' : 'screens no';
-  return quantity + ' · $' + line.rateMin + '-$' + line.rateMax + ' per window · ' + screens;
+  return quantity + ' · ' + screens;
 }
 
 function formatQuantitySummary(line) {
@@ -694,15 +687,6 @@ function setupQuoteForm() {
       event.preventDefault();
     }, { passive: false });
   });
-  const screens = document.getElementById('q-window-screens');
-  if (screens) {
-    const syncRate = () => {
-      const label = document.getElementById('q-windows-rate');
-      if (label) label.textContent = windowRateLabel(screens.checked);
-    };
-    screens.addEventListener('change', syncRate);
-    syncRate();
-  }
 }
 
 function setupReferral() {
